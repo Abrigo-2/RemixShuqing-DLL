@@ -24,6 +24,8 @@ namespace ShuqingRemix
         public const string MOD_ID = "abrigo2.shuqingremix";
         public static SlugcatStats.Name Shuqing_Name;
 
+
+
         // Variables for disabling the weird blue glow during the void sea cutscene (too hard...)
         //Color color = RainWorld.SaturatedGold * ((this.inEndingRoom && !rCam.voidSeaMode) ? 2f : 1f);
      
@@ -41,6 +43,15 @@ namespace ShuqingRemix
             On.Player.Update += Player_Update_LenientBoostChain;
 
             On.Player.TerrainImpact += Player_TerrainImpact_LenientBoostChain;
+
+            // Insect weirdness....
+            CosmeticInsectType.RegisterValues();
+            MyCoolEpicHotAwesomeBuggeHooks.Hook();
+
+        }
+        public void OnDisable()
+        {
+            CosmeticInsectType.UnregisterValues();
         }
         // Load any resources, such as sprites or sounds
         private void LoadResources(RainWorld rainWorld)
