@@ -1,14 +1,15 @@
 ﻿using BepInEx;
+using BepInEx.Logging;
 using HUD;
 using IL;
-using MonoMod.RuntimeDetour;
-using On;
 using JollyCoop;
+using MonoMod.RuntimeDetour;
+using MoreSlugcats;
+using On;
 using RWCustom;
 using Shuqing;
 using Shuqing.ShuqingPlayer;
 using SlugBase.Features;
-using MoreSlugcats;
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -23,7 +24,7 @@ namespace ShuqingRemix
     {
         public const string MOD_ID = "abrigo2.shuqingremix";
         public static SlugcatStats.Name Shuqing_Name;
-
+        public static new ManualLogSource Logger { get; private set; }
 
 
         // Variables for disabling the weird blue glow during the void sea cutscene (too hard...)
@@ -34,6 +35,8 @@ namespace ShuqingRemix
         // Add hooks
         public void OnEnable()
         {
+            Logger = base.Logger;
+
             On.RainWorld.OnModsInit += Extras.WrapInit(LoadResources);
             On.RainWorld.OnModsInit += ManualHooks;
 
@@ -64,6 +67,8 @@ namespace ShuqingRemix
         {
             Shuqing_Name = new("Shuqing"); // This calls for the registered ExtEnum that SlugBase created
         }
+
+        
 
         internal static ShuqingRemixOptions options;
         private bool _isInit = false;
