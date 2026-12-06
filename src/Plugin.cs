@@ -3,12 +3,14 @@ using BepInEx.Logging;
 using HUD;
 using IL;
 using JollyCoop;
+using Menu;
 using MonoMod.RuntimeDetour;
 using MoreSlugcats;
 using On;
 using RWCustom;
 using Shuqing;
 using Shuqing.ShuqingPlayer;
+using SlugBase.Assets;
 using SlugBase.Features;
 using System;
 using System.Runtime.CompilerServices;
@@ -24,6 +26,8 @@ namespace ShuqingRemix
     {
         public const string MOD_ID = "abrigo2.shuqingremix";
         public static SlugcatStats.Name Shuqing_Name;
+        public static MenuScene.SceneID Shuqing_AltEndScene_ID;
+        public static MenuScene.SceneID Shuqing_SelectMenuScene_ID;
         public static new ManualLogSource Logger { get; private set; }
 
 
@@ -66,6 +70,8 @@ namespace ShuqingRemix
         private void LoadResources(RainWorld rainWorld)
         {
             Shuqing_Name = new("Shuqing"); // This calls for the registered ExtEnum that SlugBase created
+            Shuqing_SelectMenuScene_ID = new("slugcat_Shuqing");
+            Shuqing_AltEndScene_ID = new("back_Shuqing");
         }
 
         

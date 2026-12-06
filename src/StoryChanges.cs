@@ -13,6 +13,9 @@ using System.Runtime.CompilerServices;
 using RWCustom;
 using static ShuqingRemixConversationID;
 using DevInterface;
+using SlugBase.SaveData;
+using SlugBase.Assets;
+
 public class ShuqingRemixConversationID
 {
     public static Conversation.ID Unidentified;
@@ -44,6 +47,8 @@ namespace ShuqingRemix
             On.Room.Loaded += Room_Loaded;
             On.PlacedObject.GenerateEmptyData += ConversationSpeaker_GenerateEmptyData;
             On.DevInterface.ObjectsPage.CreateObjRep += ConversationSpeaker_CreateObjRep;
+
+            On.Menu.SlugcatSelectMenu.SlugcatPage.AddAltEndingImage += Add_ShuqingBack_AltEndingImage;
         }
 
         public void Unhook()
@@ -53,6 +58,7 @@ namespace ShuqingRemix
 
         }
 
+        // Overwrite existing echo dialogue.
         private static void Text(GhostConversation conversation, string text)
         {
             conversation.events.Add(new Conversation.TextEvent(conversation, 0, text, 0));
@@ -98,7 +104,6 @@ namespace ShuqingRemix
             if (self.type == ShuqingRemixConversationID.ConversationSpeaker)
             {
                 self.data = new PlacedObject.ResizableObjectData(self);
-                ShuqingRemixFeatures.Logger.LogMessage("Resizable object data used!!!");
                 return;
                 
             }
@@ -131,6 +136,40 @@ namespace ShuqingRemix
             }
             
         }
+
+
+        // Add alt ending scene.
+        public void Add_ShuqingBack_AltEndingImage(On.Menu.SlugcatSelectMenu.SlugcatPage.orig_AddAltEndingImage orig, Menu.SlugcatSelectMenu.SlugcatPage self)
+        {
+            if (self.slugcatNumber == ShuqingRemixFeatures.Shuqing_Name)
+            {
+                Menu.MenuScene.SceneID sceneID = ShuqingRemixFeatures.Shuqing_AltEndScene_ID;
+
+                self.imagePos = new Vector2(683f, 484f);
+                self.sceneOffset = default(Vector2);
+                self.slugcatDepth = 1f;
+
+                CustomScene AltEndScene;
+                if (SlugBase.Assets.CustomScene.Registry.TryGet(sceneID, out AltEndScene))
+                {
+                    self.sceneOffset = (Vector2)AltEndScene.SelectMenuOffset;
+                    self.sceneOffset.x = self.sceneOffset.x - 
+                        (1366f - self.menu.manager.rainWorld.options.ScreenSize.x) / 2f;
+                    self.slugcatDepth = (float)AltEndScene.SlugcatDepth;
+                }
+
+                // Enable flatmode if not the higgest quality setting. Should check it out with slugbase...
+                //this.flatMode = (menu.manager.rainWorld.flatIllustrations || (ModManager.MMF && (menu.manager.rainWorld.options.quality == Options.Quality.MEDIUM || menu.manager.rainWorld.options.quality == Options.Quality.LOW)));
+
+                self.slugcatImage = new Menu.InteractiveMenuScene(self.menu, self, sceneID);
+                self.subObjects.Add(self.slugcatImage);
+            }
+            else
+            {
+                orig(self);
+            }
+        }
+        
 
     }
 }
@@ -182,9 +221,14 @@ public class PhantomConversationSpeaker : UpdatableAndDeletable, Conversation.IO
     {
         if (endingStarted)
         {
-            StartAltEnding();
-            endingStarted = false;
-            return;
+            endingStartCounter++;
+            if (endingStartCounter > endingStartCounterMax)
+            {
+                StartAltEnding();
+                endingStarted = false;
+                endingStartCounter = 0;
+                return;
+            }
         }
 
         base.Update(eu);
@@ -272,6 +316,8 @@ public class PhantomConversationSpeaker : UpdatableAndDeletable, Conversation.IO
     }
 
     public bool endingStarted;
+    public int endingStartCounter;
+    public int endingStartCounterMax = 220;
     private void StartAltEnding()
     {
         Room room = this.room;
@@ -288,6 +334,13 @@ public class PhantomConversationSpeaker : UpdatableAndDeletable, Conversation.IO
         {
             musicPlayer.FadeOutAllSongs(20f);
         }
+        //CustomScene selectMenuScene;
+        /*if ( SlugBase.Assets.CustomScene.Registry
+            .TryGet(ShuqingRemixFeatures.Shuqing_SelectMenuScene_ID, out selectMenuScene) )
+        {
+            selectMenuScene.SetSelectMenuScene(state, ShuqingRemixFeatures.Shuqing_AltEndScene_ID);
+        }*/
+
         bool flag2 = !rainWorld.saveBackedUp;
         if (flag2)
         {
@@ -300,8 +353,9 @@ public class PhantomConversationSpeaker : UpdatableAndDeletable, Conversation.IO
 
         manager.statsAfterCredits = true;
         manager.desiredCreditsSong = "RW_8 - Sundown";
-
         manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Credits);
+
+        SlugBase.Assets.CustomScene.SetSelectMenuScene(state, ShuqingRemixFeatures.Shuqing_AltEndScene_ID);
         data.altEnding = true;
         data.ascended = false;
         manager.specialUnlockText = "";
@@ -337,12 +391,12 @@ public class PhantomConversation : Conversation
         // ignore the ID mwahahhaha
         if (speaker.room.roomSettings.name == "lf_b05")
         {
-            AddText(this, "Behold this empty husk of a land... losers.");
+            AddText(this, "Behold this empty husk of a land... <LINE>losers.");
             AddSpecialEvent(this, "RivEndingFade");
-            AddText(this, "It is sad... And moldy!");
-            AddText(this, "Behold this empty husk of a land... losers.");
-            AddText(this, "It is sad... And joldy!");
             AddSpecialEvent(this, "RivEndingCredits");
+            //AddText(this, "It is sad... And moldy!");
+            //AddText(this, "Behold this empty husk of a land... losers.");
+            //AddText(this, "It is sad... And joldy!");
 
         }
         else if (speaker.room.roomSettings.name == "rws_a6gate")
