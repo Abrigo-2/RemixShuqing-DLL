@@ -28,7 +28,9 @@ namespace ShuqingRemix
 
         // Variables for disabling the weird blue glow during the void sea cutscene (too hard...)
         //Color color = RainWorld.SaturatedGold * ((this.inEndingRoom && !rCam.voidSeaMode) ? 2f : 1f);
-     
+
+        internal readonly ShuqingRemixStoryChanges storyChanges = new ShuqingRemixStoryChanges();
+
         // Add hooks
         public void OnEnable()
         {
@@ -48,10 +50,14 @@ namespace ShuqingRemix
             CosmeticInsectType.RegisterValues();
             MyCoolEpicHotAwesomeBuggeHooks.Hook();
 
+            storyChanges.Hook();
+
         }
         public void OnDisable()
         {
             CosmeticInsectType.UnregisterValues();
+
+            storyChanges.Unhook();
         }
         // Load any resources, such as sprites or sounds
         private void LoadResources(RainWorld rainWorld)
@@ -105,7 +111,6 @@ namespace ShuqingRemix
                 base.Logger.LogMessage("WHOOPS");
             }
         }
-
 
         // Same as Shuqing.ShuqingPlayer.PlayerHook Player_Update, only the internal values. 
         public void ClassMechanicsShuqing_ExhaustionCheck(Player self)
@@ -272,11 +277,12 @@ namespace ShuqingRemix
             
             // for C# noobs (me): The last value indicates the function's return type. All other indicate argument types.
             // for void functions, use Action<>
-            private Func<int, Room, bool> EmittingMessageEnded; 
+            private Func<int, Room, bool> EmittingMessageEnded;
+            private int minCycle { get; set; }
 
-            public AbstractRoomTutorial(string _1, string _2, Func<int,Room, bool> _3)
+            public AbstractRoomTutorial(string _1, string _2, Func<int,Room, bool> _3, int _4 = -1)
             {
-                SaveDataID = _1; TriggerRoomName = _2.ToLower(); EmittingMessageEnded = _3;
+                SaveDataID = _1; TriggerRoomName = _2.ToLower(); EmittingMessageEnded = _3; minCycle = _4;
             }
 
             public void UpdateTutorial(On.Room.orig_Update orig, Room self)
@@ -293,12 +299,16 @@ namespace ShuqingRemix
                     return;
                 }
                 // Quit if not playing as the Shuqing or if not at the tutorial room.
-                else if (self.world.game.StoryCharacter != Shuqing_Name || self.roomSettings.name != TriggerRoomName
-                    || self.game.GetStorySession.saveState.cycleNumber > 1)
+                else if (self.world.game.StoryCharacter != Shuqing_Name || self.roomSettings.name != TriggerRoomName)
                 {
                     if (!Tutorial_Started) { this._message = 0; }
                     return;
                 }
+                // Quit after Cycle 1. This is so stupid- whose's idea was it!? ... Oh.
+                /*else if (minCycle > 0 && self.game.GetStorySession.saveState.cycleNumber > minCycle)
+                {
+                    return;
+                }*/
                 // Quit if tutorials were disabled by Remix.
                 else if (options.HideTutorials.Value)
                 {

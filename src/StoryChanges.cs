@@ -1,0 +1,292 @@
+﻿using HUD;
+using IL;
+using MoreSlugcats;
+using On;
+using ShuqingRemix;
+using System;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using Music;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using RWCustom;
+using static ShuqingRemixConversationID;
+public class ShuqingRemixConversationID
+{
+    public static Conversation.ID Unidentified;
+    public static PlacedObject.Type ConversationSpeaker;
+
+    public static void RegisterValues()
+    {
+        Unidentified = new Conversation.ID("Unidentified", true);
+        ConversationSpeaker = new PlacedObject.Type("ConversationSpeaker", true);
+    }
+
+    public static void UnregisterValues()
+    {
+        if (Unidentified != null) { Unidentified.Unregister(); Unidentified = null; }
+        if (ConversationSpeaker != null) { ConversationSpeaker.Unregister(); ConversationSpeaker = null; }
+    }
+}
+
+
+namespace ShuqingRemix
+{
+    internal class ShuqingRemixStoryChanges
+    {
+        public void Hook()
+        {
+            On.GhostConversation.AddEvents += this.Ghost_AddEvents;
+            ShuqingRemixConversationID.RegisterValues();
+
+            On.Room.Loaded += Room_Loaded;
+        }
+
+        public void Unhook()
+        {
+            On.GhostConversation.AddEvents -= this.Ghost_AddEvents;
+            ShuqingRemixConversationID.UnregisterValues();
+        }
+
+        private static void Text(GhostConversation conversation, string text)
+        {
+            conversation.events.Add(new Conversation.TextEvent(conversation, 0, text, 0));
+        }
+
+        private void Ghost_AddEvents(On.GhostConversation.orig_AddEvents orig, GhostConversation self)
+        {
+            if (self.ghost.room.world.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name || self.id == Conversation.ID.Ghost_LF)
+            {
+                Text(self, "Funny... Very funny.");
+                Text(self, "A rusting, staleness lingers in the air, as vapid humidity condenses.");
+                Text(self, "The weather has become... unbearable. I envy not your pointed snout.");
+                Text(self, "Yet the grasses linger the same, gingerly frolicking with the wind.");
+                Text(self, "Most... amusing.");
+                return;
+            }
+            else 
+            { 
+                orig(self); 
+            }
+            
+        }
+
+        // Add the custom phantom speaker.
+        private static void Room_Loaded(On.Room.orig_Loaded orig, Room self)
+        {
+            orig(self);
+
+            if (self.game != null)
+            {
+                for (int i = 0; i < self.roomSettings.placedObjects.Count; i++)
+                {
+                    if (self.roomSettings.placedObjects[i].type == ShuqingRemixConversationID.ConversationSpeaker)
+					{
+                        self.AddObject(new PhantomConversationSpeaker(self, self.roomSettings.placedObjects[i]));
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+public class PhantomConversationSpeaker : UpdatableAndDeletable, Conversation.IOwnAConversation
+{
+
+    public DialogBox dialogBox;
+    /*
+    {
+        get
+        {
+            if (this.currentConversation != null)
+            {
+                return this.currentConversation.dialogBox;
+            }
+            if (this.room.game.cameras[0].hud.dialogBox == null)
+            {
+                this.room.game.cameras[0].hud.InitDialogBox();
+            }
+            return this.room.game.cameras[0].hud.dialogBox;
+        }
+    }
+    */
+
+    public PhantomConversationSpeaker(Room room, PlacedObject placedObject)
+    {
+        this.placedObject = placedObject;
+        this.pos = placedObject.pos;
+        this.room = room;
+
+        this.conversationSaveID = room.roomSettings.name + "-PhantomSpoke";
+        this.conversationStartedAndSaved = room.game.GetStorySession.saveState.unrecognizedSaveStrings.Contains(conversationSaveID);
+    }
+    public Vector2 pos;
+    public PlacedObject placedObject;
+    public PhantomConversation currentConversation;
+    public bool conversationActive;
+
+    private string conversationSaveID;
+    private bool conversationStartedAndSaved;
+    private int conversationStartedButPlayerLeftCounter;
+
+
+    // heck yeah babei lemme just hardcode a buncha values letsgoooooooo
+    public override void Update(bool eu)
+    {
+        if (endingStarted)
+        {
+            StartAltEnding();
+            endingStarted = false;
+        }
+
+        base.Update(eu);
+
+        if (this.room.game.session is not StoryGameSession)
+        {
+            return;
+        }
+
+        // Play message.
+        else if (this.currentConversation != null && this.conversationActive)
+        {
+            this.currentConversation.Update();
+            if (!this.room.ViewedByAnyCamera(this.pos, 100f))
+            {
+                this.conversationStartedButPlayerLeftCounter++;
+            }
+            else { this.conversationStartedButPlayerLeftCounter = 0; }
+            
+            if (this.currentConversation.slatedForDeletion )//|| this.conversationStartedButPlayerLeftCounter > 40)
+            {
+                this.conversationActive = false;
+            }
+        }
+
+
+        // Begin message for each hardcoded room.
+        else if (this.currentConversation != null || this.conversationActive || this.conversationStartedAndSaved)
+        {
+            return;
+        }
+        else
+        {
+            StartConversation();
+        }
+    }
+
+    private void StartConversation()
+    {
+        if (this.room.game.cameras[0].hud.dialogBox == null)
+        {
+            this.room.game.cameras[0].hud.InitDialogBox();
+        }
+        this.currentConversation = new PhantomConversation(ShuqingRemixConversationID.Unidentified, this, this.room.game.cameras[0].hud.dialogBox);
+        this.conversationActive = true;
+
+        room.game.GetStorySession.saveState.unrecognizedSaveStrings.Add(conversationSaveID);
+        this.conversationStartedAndSaved = true;
+    }
+
+    public string ReplaceParts(string s)
+    {
+        return s;
+    }
+    public void SpecialEvent(string eventName)
+    {
+        if (eventName == "RivEndingFade")
+        {
+            RainWorldGame.BeatGameMode(this.room.game, false);
+            RoomSettings.RoomEffect effect = this.room.roomSettings.GetEffect(MoreSlugcatsEnums.RoomEffectType.Advertisements);
+            if (effect != null)
+            {
+                effect.amount = 0f;
+            }
+            this.room.AddObject(new FadeOut(this.room, Color.black, 200f, false));
+        }
+        if (eventName == "RivEndingCredits")
+        {
+            this.endingStarted = true;
+        }
+    }
+
+    public bool endingStarted;
+    private void StartAltEnding()
+    {
+        Room room = this.room;
+        RainWorldGame game = room.game;
+        ProcessManager manager = game.manager;
+        RainWorld rainWorld = manager.rainWorld;
+        PlayerProgression progression = rainWorld.progression;
+        SaveState state = game.GetStorySession.saveState;
+        DeathPersistentSaveData data = state.deathPersistentSaveData;
+
+        game.cameras[0].ExitCutsceneMode();
+        MusicPlayer musicPlayer = manager.musicPlayer;
+        if (musicPlayer != null)
+        {
+            musicPlayer.FadeOutAllSongs(20f);
+        }
+        bool flag2 = !rainWorld.saveBackedUp;
+        if (flag2)
+        {
+            rainWorld.saveBackedUp = true;
+            progression.BackUpSave("_Backup");
+        }
+        SaveState.forcedEndRoomToAllowwSave = "RWS_emhillshelt2";
+        state.SessionEnded(game, true, false);
+        SaveState.forcedEndRoomToAllowwSave = "";
+
+        manager.statsAfterCredits = true;
+        manager.desiredCreditsSong = "RW_8 - Sundown";
+
+        manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Credits);
+        data.altEnding = true;
+        data.ascended = false;
+        manager.specialUnlockText = "";
+        state.denPosition = "RWS_emhillshelt2";
+        progression.SaveWorldStateAndProgression(false);
+    }
+
+}
+
+
+public class PhantomConversation : Conversation
+{
+    // Token: 0x06001759 RID: 5977 RVA: 0x001A2CCE File Offset: 0x001A0ECE
+    public PhantomConversation(Conversation.ID id, PhantomConversationSpeaker speaker, DialogBox dialogBox) : base(speaker, id, dialogBox)
+    {
+        this.speaker = speaker;
+        this.currentSaveFile = speaker.room.game.StoryCharacter;
+        this.AddEvents();
+    }
+
+    private static void AddText(PhantomConversation conversation, string text)
+    {
+        conversation.events.Add(new Conversation.TextEvent(conversation, 0, text, 20));
+    }
+    private static void AddSpecialEvent(PhantomConversation conversation, string eventName, int wait=0)
+    {
+        conversation.events.Add(new Conversation.SpecialEvent(conversation, wait, eventName));
+    }
+
+
+    public override void AddEvents()
+    {
+        // ignore the ID mwahahhaha
+        if (speaker.room.roomSettings.name == "lf_b05")
+        {
+            AddText(this, "Behold this empty husk of a land... losers.");
+            AddSpecialEvent(this, "RivEndingFade");
+            AddText(this, "It is sad... And moldy!");
+            AddText(this, "Behold this empty husk of a land... losers.");
+            AddText(this, "It is sad... And joldy!");
+            AddSpecialEvent(this, "RivEndingCredits");
+
+        }
+    }
+
+    // Token: 0x04001510 RID: 5392
+    public PhantomConversationSpeaker speaker;
+}
