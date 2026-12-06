@@ -62,29 +62,46 @@ public class ShuqingRemixOptions : OptionInterface
         mopTab.AddItems(array);
 
 
-        OpTab creditTab = new OpTab(this, OptionInterface.Translate("Graffiti Credits"));
-        OpContainer creditContainer = new OpContainer(new Vector2(0f, 0f));
-        mopTab.AddItems(creditContainer);
+        OpTab graffitiTab = new OpTab(this, OptionInterface.Translate("Graffiti Credits"));
+        OpContainer graffitiContainer = new OpContainer(new Vector2(0f, 0f));
+        mopTab.AddItems(graffitiContainer);
+        current_Label_Line = 0;
         UIelement[] array2 = new UIelement[2]
         {
-            NewLabelLine("RWS_of3", "abrigo2"),
+            new OpLabel(new Vector2(20f,525f), new Vector2(250f,0f),
+            "Graffiti Credits", FLabelAlignment.Left, bigText: true),
+
             NewLabelLine("RWS_of3", "abrigo2"),
         };
-        creditTab.AddItems(array2);
+        graffitiTab.AddItems(array2);
+
+        OpTab creditTab = new OpTab(this, OptionInterface.Translate("Other Credits"));
+        OpContainer creditContainer = new OpContainer(new Vector2(0f, 0f));
+        mopTab.AddItems(creditContainer);
+        current_Label_Line = 0;
+        UIelement[] array3 = new UIelement[1]
+        {
+            NewLabelLine("yeremail for composing the threat variation \nfor Column of Spirituality! (in under an hour!!).", "", 2),
+        };
+        creditTab.AddItems(array3);
 
 
-        Tabs = new OpTab[2] { mopTab, creditTab };
+        Tabs = new OpTab[3] { mopTab, graffitiTab, creditTab };
     }
 
     int current_Label_Line;
     bool is_Big_Text = false;
-    private OpLabel NewLabelLine(string room, string credits, int lines_Used = 1)
+    private OpLabel NewLabelLine(string room, string credits = "", int lines_Used = 1)
     {
         int current_line = current_Label_Line;
         current_Label_Line += lines_Used;
+
+        string returnstring = room;
+        if (credits.Length > 1)  { returnstring += ": " + credits;}
+
         return new OpLabel( 
-            new Vector2( 20f, 500f - (float)current_line*20f ), new Vector2( 250f, (float)lines_Used * 20f ), 
-            room + ": " + credits,
+            new Vector2( 20f, 500f - (float)current_line*20f ), new Vector2( 250f, (float)lines_Used * 20f ),
+            returnstring,
             FLabelAlignment.Left, bigText: is_Big_Text);
     }
     
