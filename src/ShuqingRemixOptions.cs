@@ -8,6 +8,7 @@ public class ShuqingRemixOptions : OptionInterface
     public readonly Configurable<int> BoostAngleVertical;
     public readonly Configurable<bool> HideTutorials;
     public readonly Configurable<bool> UntestedWallpounceLeniency;
+    public readonly Configurable<bool> WallpounceAgainstWalls;
 
     public ShuqingRemixOptions()
     {
@@ -15,6 +16,7 @@ public class ShuqingRemixOptions : OptionInterface
         BoostAngleVertical = config.Bind("Suqing_V_Boost_Angle", 81, new ConfigurableInfo("Angle between player and floor during vertical boosts.", new ConfigAcceptableRange<int>(0, 90), "Settings", "Vertical Boost Angle"));
         HideTutorials = config.Bind("Suqing_Hide_Tutorials", defaultValue:false);
         UntestedWallpounceLeniency = config.Bind("Suqing_Always_Wallpounce_On", defaultValue: false);
+        WallpounceAgainstWalls = config.Bind("Suqing_Normal_Wallpounces", defaultValue: true);
     }
 
     public override void Initialize()
@@ -26,7 +28,7 @@ public class ShuqingRemixOptions : OptionInterface
         OpContainer opContainer = new OpContainer(new Vector2(0f, 0f));
         mopTab.AddItems(opContainer);
 
-        UIelement[] array = new UIelement[10]
+        UIelement[] array = new UIelement[12]
         {
             //new OpLabel(new Vector2(200f, 450f), new Vector2(200f, 200f), OptionInterface.Translate("The Boost Stamina option is at the original Shuqing. Sorry!"), FLabelAlignment.Center, bigText: false),
 
@@ -55,9 +57,18 @@ public class ShuqingRemixOptions : OptionInterface
             {
                 color = cheatColor
             },
+            new OpCheckBox(WallpounceAgainstWalls, new Vector2(260f, 360f))
+            {
+                colorEdge = cheatColor,
+                description = "Always boosts against walls. This prevents accidentally phasing inside walls."
+            },
+            new OpLabel(new Vector2(290f, 325f), new Vector2(num, num), OptionInterface.Translate("Boost Against Walls"), FLabelAlignment.Left)
+            {
+                color = cheatColor
+            },
 
-            new OpLabel(new Vector2(200f, 240f), new Vector2(200f, 200f), OptionInterface.Translate("The Boost Stamina option is at the original Shuqing mod."), FLabelAlignment.Center, bigText: false),
-            new OpLabel(new Vector2(200f, 205f), new Vector2(200f, 200f), OptionInterface.Translate("The Legacy Walljumping option is at Rain World Remix."), FLabelAlignment.Center, bigText: false)
+            new OpLabel(new Vector2(200f, 220f), new Vector2(200f, 200f), OptionInterface.Translate("The Boost Stamina option is at the original Shuqing mod."), FLabelAlignment.Center, bigText: false),
+            new OpLabel(new Vector2(200f, 185f), new Vector2(200f, 200f), OptionInterface.Translate("The Legacy Walljumping option is at Rain World Remix."), FLabelAlignment.Center, bigText: false)
         };
         mopTab.AddItems(array);
 
@@ -71,7 +82,7 @@ public class ShuqingRemixOptions : OptionInterface
             new OpLabel(new Vector2(20f,525f), new Vector2(250f,0f),
             "Graffiti Credits", FLabelAlignment.Left, bigText: true),
 
-            NewLabelLine("RWS_of3", "abrigo2"),
+            NewLabelLine("RWS_of5", "abrigo2"),
         };
         graffitiTab.AddItems(array2);
 
@@ -79,9 +90,10 @@ public class ShuqingRemixOptions : OptionInterface
         OpContainer creditContainer = new OpContainer(new Vector2(0f, 0f));
         mopTab.AddItems(creditContainer);
         current_Label_Line = 0;
-        UIelement[] array3 = new UIelement[1]
+        UIelement[] array3 = new UIelement[2]
         {
-            NewLabelLine("yeremail for composing the threat variation \nfor Column of Spirituality! (in under an hour!!).", "", 2),
+            NewLabelLine("yeremail for composing the threat variation \nfor Column of Spiritualism! (in under an hour!!).", "", 2),
+            NewLabelLine("echo-ify for the fisobs lizard template! it helped out a lot...", ""),
         };
         creditTab.AddItems(array3);
 

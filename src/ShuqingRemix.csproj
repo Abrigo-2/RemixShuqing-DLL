@@ -2,7 +2,7 @@
     
     <PropertyGroup>
         <TargetFramework>net48</TargetFramework>
-        <LangVersion>11</LangVersion>
+        <LangVersion>latest</LangVersion>
         <DebugType>portable</DebugType>
         <OutputType>Library</OutputType>
     </PropertyGroup>
