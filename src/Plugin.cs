@@ -159,6 +159,7 @@ namespace ShuqingRemix
 
             // Load atlases!
             Futile.atlasManager.LoadAtlas("atlases/TheDevLizardEyes");
+            Futile.atlasManager.LoadAtlas("atlases/Kill_DevLizard_Icon");
         }
 
 

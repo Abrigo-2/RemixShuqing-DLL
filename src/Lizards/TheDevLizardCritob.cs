@@ -14,7 +14,7 @@ sealed class TheDevLizardCritob : Critob
     internal TheDevLizardCritob() : base(CreatureTemplateType.TheDevLizard)
     {
         // the icon of your lizard
-        Icon = new SimpleIcon("Kill_Standard_Lizard", iconcolor);
+        Icon = new SimpleIcon("Kill_DevLizard_Icon_1", iconcolor);
         // stuff (i don't know what it is)
         LoadedPerformanceCost = 50f;
         SandboxPerformanceCost = new(.25f, .25f);

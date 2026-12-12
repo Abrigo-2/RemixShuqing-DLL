@@ -6,6 +6,7 @@ using RWCustom;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -22,6 +23,9 @@ public class LizardHooks
         // Stupid gradient...
         On.LizardGraphics.HeadColor += LizardGraphics_HeadColor_devisbi;
         On.LizardGraphics.BodyColor += LizardGraphics_BodyColor_devisbi;
+
+        // Fix cosmetics!
+        On.LizardCosmetics.JumpRings.DrawSprites += TheDevLizard_JumpRings_DrawSprites;
     }
 
 
@@ -61,7 +65,7 @@ public class LizardHooks
             num2 = Mathf.Lerp(num2, Mathf.Pow(Mathf.Max(0f, Mathf.Lerp(self.lastVoiceVisualization, self.voiceVisualization, timeStacker)), 0.75f), Mathf.Lerp(self.lastVoiceVisualizationIntensity, self.voiceVisualizationIntensity, timeStacker));
 
             return Color.Lerp( self.ivarBodyColor, 
-                Color.Lerp( (self as TheDevLizardGraphics).effectColorB, self.lizard.lizardParams.standardColor,  num ),
+                Color.Lerp( (self as TheDevLizardGraphics).effectColorB, (self as TheDevLizardGraphics).effectColorA,  num ),
                 num2);
         }
         return orig(self, timeStacker);
@@ -289,6 +293,29 @@ public class LizardHooks
             self.involuntaryReleaseChance = 0.005f;
             self.voluntaryReleaseChance = 0.02f;
         }
+    }
+
+    private static void TheDevLizard_JumpRings_DrawSprites(On.LizardCosmetics.JumpRings.orig_DrawSprites orig, LizardCosmetics.JumpRings self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+    {
+        orig(self, sLeaser, rCam, timeStacker, camPos);
+
+        if (self.lGraphics.lizard.Template.type == CreatureTemplateType.TheDevLizard)
+        {
+            TheDevLizardGraphics lizdevGraphics = (self.lGraphics as TheDevLizardGraphics);
+
+            if (lizdevGraphics.gradientAmount > 0f)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    for (int j = 0; j < 2; j++)
+                    {
+                        sLeaser.sprites[self.RingSprite(i, j, 1)].color = lizdevGraphics.ivarBodyColor;
+                    }
+                }
+            }
+        }
 
     }
+
+
 }
