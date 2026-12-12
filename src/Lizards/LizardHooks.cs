@@ -11,6 +11,38 @@ using Random = UnityEngine.Random;
 
 namespace ShuqingRemix.Lizards.Hooks;
 
+public class TheDevLizardModule 
+{
+    public TheDevLizardModule(Lizard parent)
+    {
+        this.lastTimestacker = 0;
+        this.effectColorA = parent.lizardParams.standardColor;
+        this.effectColorB = new Color(.85f, 0.1f, 1f);
+    }
+    public TheDevLizardModule(Lizard parent, Color effectColorA)
+    {
+        this.lastTimestacker = 0;
+        this.effectColorA = effectColorA;
+
+        Vector3 num = Custom.RGB2HSL(effectColorA);
+        num.x += 0.11f;
+        if (num.x > 1f)
+            num.x -= 1f;
+
+        this.effectColorB = Custom.HSL2RGB(num.x, 1f, num.z);
+    }
+    public TheDevLizardModule(Lizard parent, Color effectColorA, Color effectColorB)
+    {
+        this.lastTimestacker = 0;
+        this.effectColorA = effectColorA;
+        this.effectColorB = effectColorB;
+    }
+    public float lastTimestacker;
+    public Color effectColorA;
+    public Color effectColorB;
+
+}
+
 public class LizardHooks
 {
     public static void Hook()
@@ -27,27 +59,34 @@ public class LizardHooks
     {
         if (self.lizard.Template.type == CreatureTemplateType.TheDevLizard)
         {
-            // Just borrowed the code from LizardGraphics.
-            if (self.whiteFlicker > 0 && (self.whiteFlicker > 15 || self.everySecondDraw))
+            TheDevLizardModule devlizmodule;
+            if ((self.lizard as TheDevLizard).devlizmodule != null)
             {
-                return Color.white;
-            }
-            float num = Mathf.Sin(( Mathf.PI * self.lizard.room.game.clock ) 
-                / (45f - (0.5f + self.lizard.AI.excitement * 10.5f)) );
-            num = Mathf.Pow(Mathf.Abs(num), 0.6f) ;
+                devlizmodule = (self.lizard as TheDevLizard).devlizmodule;
 
-            float num2 = 1f - Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Mathf.Lerp(self.lastBlink, self.blink, timeStacker) * 2f * Mathf.PI), 1.5f + self.lizard.AI.excitement * 1.5f);
-            if (self.headColorSetter != 0f)
-            {
-                num2 = Mathf.Lerp(num2, (self.headColorSetter > 0f) ? 1f : 0f, Mathf.Abs(self.headColorSetter));
-            }
-            if (self.flicker > 10)  
-            {
-                num2 = self.flickerColor;
-            }
+                // Just borrowed the code from LizardGraphics.
+                if (self.whiteFlicker > 0 && (self.whiteFlicker > 15 || self.everySecondDraw))
+                {
+                    return Color.white;
+                }
+                float num = Mathf.Sin((Mathf.PI * self.lizard.room.game.clock)
+                    / (90f - (1f + self.lizard.AI.excitement * 20.5f)));
+                num = Mathf.Pow(Mathf.Abs(num), 0.6f);
 
-            return Color.Lerp( self.ivarBodyColor, Color.Lerp(self.lizard.lizardParams.standardColor, (self as TheDevLizardGraphics).effectColorB, num),
-                num2);
+                float num2 = 1f - Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Mathf.Lerp(self.lastBlink, self.blink, timeStacker) * 2f * Mathf.PI), 1.5f + self.lizard.AI.excitement * 1.5f);
+                if (self.headColorSetter != 0f)
+                {
+                    num2 = Mathf.Lerp(num2, (self.headColorSetter > 0f) ? 1f : 0f, Mathf.Abs(self.headColorSetter));
+                }
+                if (self.flicker > 10)
+                {
+                    num2 = self.flickerColor;
+                }
+
+                return Color.Lerp(self.ivarBodyColor, Color.Lerp(devlizmodule.effectColorB, devlizmodule.effectColorA, num),
+                    num2);
+            }
+            return self.lizard.lizardParams.standardColor;
         }
         return orig(self, timeStacker);
     }

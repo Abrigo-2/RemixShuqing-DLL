@@ -154,6 +154,10 @@ namespace ShuqingRemix
                 base.Logger.LogError(ex);
                 base.Logger.LogMessage("WHOOPS");
             }
+
+
+            // Load Atlases!
+            Futile.atlasManager.LoadAtlas("atlases/TheDevLizardEyes");
         }
 
 
@@ -196,7 +200,21 @@ namespace ShuqingRemix
         {
             if (self.lizard.Template.type == CreatureTemplateType.TheDevLizard)
             {
-                return self.HeadColor((self as TheDevLizardGraphics).lastTimestacker);
+                try
+                {
+                    TheDevLizardModule devlizmodule;
+                    if ((self.lizard as TheDevLizard).devlizmodule != null)
+                    {
+                        devlizmodule = (self.lizard as TheDevLizard).devlizmodule;
+                        return self.HeadColor(devlizmodule.lastTimestacker);
+                    }
+                    return self.lizard.lizardParams.standardColor;
+                }
+                catch (Exception e)
+                {
+                    Logger.LogError(e);
+                    return self.lizard.lizardParams.standardColor;
+                }
             }
             else
             {

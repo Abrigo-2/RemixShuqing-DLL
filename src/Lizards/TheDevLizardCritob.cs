@@ -28,7 +28,7 @@ sealed class TheDevLizardCritob : Critob
 
     public override string DevtoolsMapName(AbstractCreature acrit) => "DEV";
 
-    public override IEnumerable<string> WorldFileAliases() => ["TheDevLizard", "stupiddumbidiotlizard"];
+    public override IEnumerable<string> WorldFileAliases() => ["TheDevLizard", "stupididiotdumblizard"];
 
 
     // room att, basically determines the categories for that

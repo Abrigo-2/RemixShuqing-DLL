@@ -8,6 +8,8 @@ namespace ShuqingRemix.Lizards;
 
 sealed class TheDevLizardGraphics : LizardGraphics
 {
+    public float gradientAmount = 0f;
+
     // this determines what your lizard's cosmetics will be. the last two are random (ShortBodyScales and TailGeckoScales), the first is guaranteed (TailTuft)
     // also if you need to know what cosmetics there are, open dnspy and go into the LizardCosmetics namespace in Assembly-CSharp
     public TheDevLizardGraphics(TheDevLizard ow) : base(ow)
@@ -16,7 +18,7 @@ sealed class TheDevLizardGraphics : LizardGraphics
         Random.InitState(ow.abstractPhysicalObject.ID.RandomSeed);
         var spriteIndex = startOfExtraSprites + extraSprites;
 
-        if (Random.value < 0.6f)
+        if (Random.value < 0.65f)
             spriteIndex = AddCosmetic(spriteIndex, new WingScales(this, spriteIndex));
         else
         {
@@ -45,9 +47,6 @@ sealed class TheDevLizardGraphics : LizardGraphics
         Random.state = state;
     }
 
-    public Color effectColorB = new Color(.85f, 0.1f, 1f);
-    public float gradientAmount = 0f;
-
     public override void ApplyPalette(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
     {
         base.ApplyPalette(sLeaser, rCam, palette);
@@ -65,10 +64,10 @@ sealed class TheDevLizardGraphics : LizardGraphics
         base.InitiateSprites(sLeaser, rCam);
     }
 
-    public float lastTimestacker;
+    
     public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
-        lastTimestacker = timeStacker;
+        (this.lizard as TheDevLizard).devlizmodule.lastTimestacker = timeStacker;
 
         base.DrawSprites(sLeaser, rCam, timeStacker, camPos);
         if (this.culled)
@@ -101,7 +100,9 @@ sealed class TheDevLizardGraphics : LizardGraphics
                 sLeaser.sprites[l + num7].alpha = Mathf.Lerp(1f, 0.45f, Mathf.Abs(Mathf.Lerp(this.lastDepthRotation, this.depthRotation, timeStacker)));
             }
 
-            //sLeaser.sprites[this.SpriteHeadStart + 4].element = Futile.atlasManager.GetElementWithName("LizardEyes" + num13.ToString() + "." + this.lizard.lizardParams.headGraphics[4].ToString());
+            float num = Mathf.Lerp(this.lastHeadDepthRotation, this.headDepthRotation, timeStacker);
+            int num13 = 3 - (int)(Mathf.Abs(num) * 3.9f);
+            sLeaser.sprites[this.SpriteHeadStart + 4].element = Futile.atlasManager.GetElementWithName("TheDevLizardEyes" + num13.ToString() + "." + this.lizard.lizardParams.headGraphics[4].ToString());
             // Keep the head black
             sLeaser.sprites[this.SpriteHeadStart].color = this.ivarBodyColor;
             sLeaser.sprites[this.SpriteHeadStart + 3].color = this.ivarBodyColor;
