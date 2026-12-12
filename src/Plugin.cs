@@ -154,6 +154,9 @@ namespace ShuqingRemix
                 base.Logger.LogError(ex);
                 base.Logger.LogMessage("WHOOPS");
             }
+
+            // Load atlases!
+            Futile.atlasManager.LoadAtlas("atlases/TheDevLizardEyes");
         }
 
 
@@ -187,9 +190,8 @@ namespace ShuqingRemix
         // Allow dev lizard to chain boost.
         private static bool LizardJumpModule_canChainJump_get(Func<LizardJumpModule, bool> orig, LizardJumpModule self)
         {
-            bool isBoosterLizard = (self.lizard.Template.type == CreatureTemplate.Type.CyanLizard
-                || self.lizard.Template.type == CreatureTemplateType.TheDevLizard);
-            return (isBoosterLizard && self.lizard.grasps[0] == null);
+            //bool isBoosterLizard = (self.lizard.Template.type == CreatureTemplate.Type.CyanLizard || self.lizard.Template.type == CreatureTemplateType.TheDevLizard);
+            return (self.lizard.grasps[0] == null);
         }
         // Override effectColor in cosmetics.
         private static Color LizardGraphics_effectColor_get(Func<LizardGraphics, Color> orig, LizardGraphics self)

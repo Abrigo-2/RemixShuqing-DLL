@@ -14,23 +14,23 @@ sealed class TheDevLizardGraphics : LizardGraphics
     {
         var state = Random.state;
         Random.InitState(ow.abstractPhysicalObject.ID.RandomSeed);
-        var spriteIndex = startOfExtraSprites + extraSprites;
 
-        if (Random.value < 0.6f)
+        // Lizard cosmetics!
+        var spriteIndex = startOfExtraSprites + extraSprites;
+        
+        if (Random.value < 0.65f)
             spriteIndex = AddCosmetic(spriteIndex, new WingScales(this, spriteIndex));
         else
-        {
             this.gradientAmount = Mathf.Pow(Random.value, 1.6f) + 0.1f;
-        }
 
-        if (this.iVars.tailColor == 0f)
-        {
-            this.iVars.tailColor = 0.1f + 0.9f * Random.value;
-        }
+        if (this.iVars.tailColor < 0.2f)
+            this.iVars.tailColor = 0.2f + 0.6f * Random.value;
+
         if (Random.value < 0.5f)
         {
             spriteIndex = AddCosmetic(spriteIndex, new TailGeckoScales(this, spriteIndex));
         }
+
         spriteIndex = AddCosmetic(spriteIndex, new JumpRings(this, spriteIndex));
 
         // Cyan lizard tail.
@@ -54,9 +54,20 @@ sealed class TheDevLizardGraphics : LizardGraphics
 
         if (!this.debugVisualization)
         {
-            if (this.lizard.Template.type == CreatureTemplateType.TheDevLizard)
+            if (this.lizard.tongue != null)
             {
+                sLeaser.sprites[this.SpriteTongueStart].color = palette.blackColor;
+                sLeaser.sprites[this.SpriteTongueStart + 1].color = palette.blackColor;
             }
+
+            if (!(this.gradientAmount > 0f))
+            {
+                this.ivarBodyColor = this.palette.blackColor;
+            }
+
+            // Color head again for some reason. Doesn't have the same effect as drawsprites.
+            sLeaser.sprites[this.SpriteHeadStart].color = palette.blackColor;
+            sLeaser.sprites[this.SpriteHeadStart + 3].color = palette.blackColor;
         }
     }
 
@@ -82,12 +93,13 @@ sealed class TheDevLizardGraphics : LizardGraphics
 
         if (!this.debugVisualization && this.lizard.Template.type == CreatureTemplateType.TheDevLizard)
         {
+            Color effectColor = this.effectColor;
+
             // Full-body gradient was a fuuun idea.
             this.ivarBodyColor = this.palette.blackColor;
-
-            if (gradientAmount > 0f && this.effectColor != Color.white)
+            if (this.gradientAmount > 0f && effectColor != Color.white)
             {
-                ivarBodyColor = Color.Lerp(ivarBodyColor, this.effectColor, 0.1f + gradientAmount * 0.15f);
+                this.ivarBodyColor = Color.Lerp(this.ivarBodyColor, effectColor, 0.1f + this.gradientAmount * 0.15f);
             }
             this.ColorBody(sLeaser, this.ivarBodyColor);
             
@@ -97,19 +109,30 @@ sealed class TheDevLizardGraphics : LizardGraphics
             for (int l = this.SpriteLimbsStart; l < this.SpriteLimbsEnd; l++)
             {
                 //sLeaser.sprites[l + num7].alpha = Mathf.Abs(Mathf.Sin(this.whiteCamoColorAmount * Mathf.PI)) * 0.3f;
-                //sLeaser.sprites[l + num7].color = this.effectColor;
+                //sLeaser.sprites[l + num7].color = effectColor;
                 sLeaser.sprites[l + num7].alpha = Mathf.Lerp(1f, 0.45f, Mathf.Abs(Mathf.Lerp(this.lastDepthRotation, this.depthRotation, timeStacker)));
             }
 
-            //sLeaser.sprites[this.SpriteHeadStart + 4].element = Futile.atlasManager.GetElementWithName("LizardEyes" + num13.ToString() + "." + this.lizard.lizardParams.headGraphics[4].ToString());
+            
             // Keep the head black
             sLeaser.sprites[this.SpriteHeadStart].color = this.ivarBodyColor;
             sLeaser.sprites[this.SpriteHeadStart + 3].color = this.ivarBodyColor;
 
+            
+            float num = Mathf.Lerp(this.lastHeadDepthRotation, this.headDepthRotation, timeStacker);
+            int num13 = 3 - (int)(Mathf.Abs(num) * 3.9f);
+            sLeaser.sprites[this.SpriteHeadStart + 4].element = Futile.atlasManager.GetElementWithName("TheDevLizardEyes" + num13.ToString() + "." + this.lizard.lizardParams.headGraphics[4].ToString());
             // Color the eyes and maw
-            sLeaser.sprites[this.SpriteHeadStart + 4].color = this.effectColor;
-            sLeaser.sprites[this.SpriteHeadStart + 1].color = this.effectColor;
-            sLeaser.sprites[this.SpriteHeadStart + 2].color = this.effectColor;
+            sLeaser.sprites[this.SpriteHeadStart + 4].color = effectColor;
+            sLeaser.sprites[this.SpriteHeadStart + 1].color = effectColor;
+            sLeaser.sprites[this.SpriteHeadStart + 2].color = effectColor;
+
+            // Color the tongue (maybe)
+            if (this.lizard.tongue != null)
+            {
+                sLeaser.sprites[this.SpriteTongueStart].color = palette.blackColor;
+                sLeaser.sprites[this.SpriteTongueStart + 1].color = palette.blackColor;
+            }
 
         }
     }

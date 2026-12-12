@@ -17,7 +17,9 @@ public class LizardHooks
     {
         On.LizardBreeds.BreedTemplate_Type_CreatureTemplate_CreatureTemplate_CreatureTemplate_CreatureTemplate += On_LizardBreeds_BreedTemplate_Type_CreatureTemplate_CreatureTemplate_CreatureTemplate_CreatureTemplate;
         On.LizardVoice.GetMyVoiceTrigger += On_LizardVoice_GetMyVoiceTrigger;
+        On.LizardTongue.ctor += LizardTongue_ctor;
 
+        // Stupid gradient...
         On.LizardGraphics.HeadColor += LizardGraphics_HeadColor_devisbi;
         On.LizardGraphics.BodyColor += LizardGraphics_BodyColor_devisbi;
     }
@@ -32,10 +34,12 @@ public class LizardHooks
             {
                 return Color.white;
             }
-            float num = Mathf.Sin(( Mathf.PI * self.lizard.room.game.clock ) 
-                / (45f - (0.5f + self.lizard.AI.excitement * 10.5f)) );
-            num = Mathf.Pow(Mathf.Abs(num), 0.6f) ;
+            // Color gradient formula! I tested it in desmos...
+            float num = Mathf.Sin( ( 0.66f * Mathf.PI * self.lizard.room.game.clock ) 
+                / (60f - 25.5f * self.lizard.AI.excitement) );
+            num = Mathf.Pow(Mathf.Abs(num), 1.66f) ;
 
+            // Black to color gradient. Borrowed.
             float num2 = 1f - Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Mathf.Lerp(self.lastBlink, self.blink, timeStacker) * 2f * Mathf.PI), 1.5f + self.lizard.AI.excitement * 1.5f);
             if (self.headColorSetter != 0f)
             {
@@ -46,7 +50,7 @@ public class LizardHooks
                 num2 = self.flickerColor;
             }
 
-            return Color.Lerp( self.ivarBodyColor, Color.Lerp(self.lizard.lizardParams.standardColor, (self as TheDevLizardGraphics).effectColorB, num),
+            return Color.Lerp( self.ivarBodyColor, Color.Lerp((self as TheDevLizardGraphics).effectColorB, self.lizard.lizardParams.standardColor, num),
                 num2);
         }
         return orig(self, timeStacker);
@@ -64,17 +68,15 @@ public class LizardHooks
             float num = Mathf.Clamp(Mathf.InverseLerp(self.lizard.lizardParams.tailColorationStart, 0.95f, value), 0f, 1f);
             num = Mathf.Pow(num, self.lizard.lizardParams.tailColorationExponent) * self.iVars.tailColor;
 
-            //Color head = Color.Lerp(self.HeadColor2, (self as TheDevLizardGraphics).effectColorB, value);
-            Color head = self.effectColor;
-            return Color.Lerp(self.ivarBodyColor, head, num);
+            return Color.Lerp(self.ivarBodyColor, self.effectColor, num);
         }
         return orig(self, nearnessToTail);
     }
 
 
-    internal static CreatureTemplate On_LizardBreeds_BreedTemplate_Type_CreatureTemplate_CreatureTemplate_CreatureTemplate_CreatureTemplate(On.LizardBreeds.orig_BreedTemplate_Type_CreatureTemplate_CreatureTemplate_CreatureTemplate_CreatureTemplate orig, CreatureTemplate.Type type, CreatureTemplate lizardAncestor, CreatureTemplate pinkTemplate, CreatureTemplate blueTemplate, CreatureTemplate greenTemplate)
+    private static CreatureTemplate On_LizardBreeds_BreedTemplate_Type_CreatureTemplate_CreatureTemplate_CreatureTemplate_CreatureTemplate(On.LizardBreeds.orig_BreedTemplate_Type_CreatureTemplate_CreatureTemplate_CreatureTemplate_CreatureTemplate orig, CreatureTemplate.Type type, CreatureTemplate lizardAncestor, CreatureTemplate pinkTemplate, CreatureTemplate blueTemplate, CreatureTemplate greenTemplate)
     {
-        // breed stuff, this determines your lizard's general stats.
+
         if (type == CreatureTemplateType.TheDevLizard)
         {
             LizardBreedParams lizardBreedParams = new LizardBreedParams(type)
@@ -205,7 +207,7 @@ public class LizardHooks
 
                 meatPoints = 1 + (int)(Random.value * 4),
                 baseDamageResistance = lizardBreedParams.toughness * 2f * 10f,
-                baseStunResistance = lizardBreedParams.stunToughness
+                baseStunResistance = lizardBreedParams.stunToughness * 0.96f
             };
             if (lizardBreedParams.tongue)
             {
@@ -224,27 +226,8 @@ public class LizardHooks
         return orig(type, lizardAncestor, pinkTemplate, blueTemplate, greenTemplate);
     }
 
-    internal static void LizardTongue_ctor(On.LizardTongue.orig_ctor orig, LizardTongue self, Lizard lizard)
-    {
-        if (lizard.Template.type == CreatureTemplateType.TheDevLizard)
-        {
-            self.range = 140f;
-            self.elasticRange = 0.55f;
-            self.lashOutSpeed = 16f;
-            self.reelInSpeed = 0.002f;
-            self.chunkDrag = 0.01f;
-            self.terrainDrag = 0.01f;
-            self.dragElasticity = 0.1f;
-            self.emptyElasticity = 0.8f;
-            self.involuntaryReleaseChance = 0.005f;
-            self.voluntaryReleaseChance = 0.02f;
-            return;
-        } 
-        orig(self, lizard);
-    }
 
-    // voice
-    internal static SoundID On_LizardVoice_GetMyVoiceTrigger(On.LizardVoice.orig_GetMyVoiceTrigger orig, LizardVoice self)
+    private static SoundID On_LizardVoice_GetMyVoiceTrigger(On.LizardVoice.orig_GetMyVoiceTrigger orig, LizardVoice self)
     {
         var res = orig(self);
         string str = "";
@@ -277,5 +260,24 @@ public class LizardHooks
      
         }
         return res;
+    }
+
+    private static void LizardTongue_ctor(On.LizardTongue.orig_ctor orig, LizardTongue self, Lizard lizard)
+    {
+        orig(self, lizard);
+        if (lizard.Template.type == CreatureTemplateType.TheDevLizard)
+        {
+            self.range = 160f;
+            self.elasticRange = 0.55f;
+            self.lashOutSpeed = 16f;
+            self.reelInSpeed = 0.002f;
+            self.chunkDrag = 0.01f;
+            self.terrainDrag = 0.01f;
+            self.dragElasticity = 0.1f;
+            self.emptyElasticity = 0.8f;
+            self.involuntaryReleaseChance = 0.005f;
+            self.voluntaryReleaseChance = 0.02f;
+        }
+
     }
 }

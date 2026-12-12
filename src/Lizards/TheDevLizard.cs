@@ -12,9 +12,8 @@ sealed class TheDevLizard : Lizard
         //favorite lizard ids: //7750 // 2341 //6852 //8406
         Random.InitState(abstractCreature.ID.RandomSeed);
 
-        //this.effectColor = Custom.HSL2RGB(Custom.WrappedRandomVariation(0.49f, 0.04f, 0.6f), 1f, Custom.ClampedRandomVariation(0.5f, 0.15f, 0.1f));
         if (this.lizardParams.tongue)
-            this.tongue = new LizardTongue(this);
+            this.tongue = new LizardTongue(this) ;
         this.jumpModule = new LizardJumpModule(this);
 
         Random.state = state;
