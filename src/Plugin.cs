@@ -123,6 +123,7 @@ namespace ShuqingRemix
             {
                 Logger.LogError(e);
             }
+            
             try
             {
                 _ = new Hook(typeof(LizardJumpModule).GetProperty(nameof(LizardJumpModule.canChainJump)).GetGetMethod(), LizardJumpModule_canChainJump_get);
@@ -132,6 +133,7 @@ namespace ShuqingRemix
             {
                 Logger.LogError(e);
             }
+            
             try
             {
                 _ = new Hook(typeof(LizardGraphics).GetProperty(nameof(LizardGraphics.effectColor)).GetGetMethod(), LizardGraphics_effectColor_get);

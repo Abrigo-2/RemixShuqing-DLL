@@ -99,7 +99,7 @@ sealed class TheDevLizardGraphics : LizardGraphics
             this.ivarBodyColor = this.palette.blackColor;
             if (this.gradientAmount > 0f && effectColor != Color.white)
             {
-                this.ivarBodyColor = Color.Lerp(this.ivarBodyColor, effectColor, 0.1f + this.gradientAmount * 0.15f);
+                this.ivarBodyColor = Color.Lerp(this.ivarBodyColor, effectColor, 0.08f + this.gradientAmount * 0.15f);
             }
             this.ColorBody(sLeaser, this.ivarBodyColor);
             
@@ -109,7 +109,7 @@ sealed class TheDevLizardGraphics : LizardGraphics
             for (int l = this.SpriteLimbsStart; l < this.SpriteLimbsEnd; l++)
             {
                 //sLeaser.sprites[l + num7].alpha = Mathf.Abs(Mathf.Sin(this.whiteCamoColorAmount * Mathf.PI)) * 0.3f;
-                //sLeaser.sprites[l + num7].color = effectColor;
+                sLeaser.sprites[l + num7].color = effectColor;
                 sLeaser.sprites[l + num7].alpha = Mathf.Lerp(1f, 0.45f, Mathf.Abs(Mathf.Lerp(this.lastDepthRotation, this.depthRotation, timeStacker)));
             }
 

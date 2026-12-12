@@ -34,9 +34,18 @@ public class LizardHooks
             {
                 return Color.white;
             }
+            
+            float roomclock = 40f;
+            if (self.lizard.room != null)
+            {
+                if (self.lizard.room.game != null)
+                {
+                    roomclock = self.lizard.room.game.clock;
+                }
+            }
+
             // Color gradient formula! I tested it in desmos...
-            float num = Mathf.Sin( ( 0.66f * Mathf.PI * self.lizard.room.game.clock ) 
-                / (60f - 25.5f * self.lizard.AI.excitement) );
+            float num = Mathf.Sin( ( 0.66f * Mathf.PI * roomclock) / (60f - 25.5f * self.lizard.AI.excitement) );
             num = Mathf.Pow(Mathf.Abs(num), 1.66f) ;
 
             // Black to color gradient. Borrowed.
@@ -49,8 +58,10 @@ public class LizardHooks
             {
                 num2 = self.flickerColor;
             }
+            num2 = Mathf.Lerp(num2, Mathf.Pow(Mathf.Max(0f, Mathf.Lerp(self.lastVoiceVisualization, self.voiceVisualization, timeStacker)), 0.75f), Mathf.Lerp(self.lastVoiceVisualizationIntensity, self.voiceVisualizationIntensity, timeStacker));
 
-            return Color.Lerp( self.ivarBodyColor, Color.Lerp((self as TheDevLizardGraphics).effectColorB, self.lizard.lizardParams.standardColor, num),
+            return Color.Lerp( self.ivarBodyColor, 
+                Color.Lerp( (self as TheDevLizardGraphics).effectColorB, self.lizard.lizardParams.standardColor,  num ),
                 num2);
         }
         return orig(self, timeStacker);

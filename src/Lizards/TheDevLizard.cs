@@ -20,7 +20,6 @@ sealed class TheDevLizard : Lizard
     }
 
 
-
     public override void InitiateGraphicsModule() => graphicsModule ??= new TheDevLizardGraphics(this);
     public override void LoseAllGrasps() => ReleaseGrasp(0);
 }
