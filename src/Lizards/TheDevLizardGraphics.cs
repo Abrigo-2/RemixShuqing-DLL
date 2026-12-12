@@ -1,4 +1,5 @@
 ﻿using LizardCosmetics;
+using RWCustom;
 using ShuqingRemix.Lizards.Hooks;
 using System;
 using UnityEngine;
@@ -9,6 +10,9 @@ namespace ShuqingRemix.Lizards;
 sealed class TheDevLizardGraphics : LizardGraphics
 {
     public float gradientAmount = 0f;
+    public float lastTimestacker;
+    public readonly Color effectColorA;
+    public readonly Color effectColorB;
 
     // this determines what your lizard's cosmetics will be. the last two are random (ShortBodyScales and TailGeckoScales), the first is guaranteed (TailTuft)
     // also if you need to know what cosmetics there are, open dnspy and go into the LizardCosmetics namespace in Assembly-CSharp
@@ -24,6 +28,12 @@ sealed class TheDevLizardGraphics : LizardGraphics
         {
             this.gradientAmount = Mathf.Pow(Random.value, 1.6f) + 0.1f;
         }
+
+        float num1 = (Random.value-0.5f);
+        this.effectColorA = Custom.HSL2RGB(0.704f, 1f, 0.55f + num1);
+        float num2 = (Random.value - 0.5f);
+        this.effectColorB = Custom.HSL2RGB(0.805f, 1f, 0.55f + num1);
+
 
         if (this.iVars.tailColor == 0f)
         {
@@ -67,17 +77,8 @@ sealed class TheDevLizardGraphics : LizardGraphics
     
     public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
-        (this.lizard as TheDevLizard).devlizmodule.lastTimestacker = timeStacker;
-
         base.DrawSprites(sLeaser, rCam, timeStacker, camPos);
-        if (this.culled)
-        {
-            return;
-        }
-        if (this.freeze > 0)
-        {
-            timeStacker = 1f;
-        }
+        this.lastTimestacker = timeStacker;
 
         if (!this.debugVisualization && this.lizard.Template.type == CreatureTemplateType.TheDevLizard)
         {

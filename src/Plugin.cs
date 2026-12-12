@@ -200,21 +200,7 @@ namespace ShuqingRemix
         {
             if (self.lizard.Template.type == CreatureTemplateType.TheDevLizard)
             {
-                try
-                {
-                    TheDevLizardModule devlizmodule;
-                    if ((self.lizard as TheDevLizard).devlizmodule != null)
-                    {
-                        devlizmodule = (self.lizard as TheDevLizard).devlizmodule;
-                        return self.HeadColor(devlizmodule.lastTimestacker);
-                    }
-                    return self.lizard.lizardParams.standardColor;
-                }
-                catch (Exception e)
-                {
-                    Logger.LogError(e);
-                    return self.lizard.lizardParams.standardColor;
-                }
+                return self.HeadColor((self as TheDevLizardGraphics).lastTimestacker);
             }
             else
             {

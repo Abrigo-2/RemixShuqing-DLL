@@ -11,36 +11,32 @@ using Random = UnityEngine.Random;
 
 namespace ShuqingRemix.Lizards.Hooks;
 
-public class TheDevLizardModule 
+// Unused.
+internal class TheDevLizardColorModule 
 {
-    public TheDevLizardModule(Lizard parent)
+    internal TheDevLizardColorModule(Lizard parent)
     {
-        this.lastTimestacker = 0;
         this.effectColorA = parent.lizardParams.standardColor;
         this.effectColorB = new Color(.85f, 0.1f, 1f);
     }
-    public TheDevLizardModule(Lizard parent, Color effectColorA)
+    internal TheDevLizardColorModule(Lizard parent, Color effectColorA)
     {
-        this.lastTimestacker = 0;
         this.effectColorA = effectColorA;
 
         Vector3 num = Custom.RGB2HSL(effectColorA);
-        num.x += 0.11f;
+        num.x += 0.101f;
         if (num.x > 1f)
             num.x -= 1f;
 
         this.effectColorB = Custom.HSL2RGB(num.x, 1f, num.z);
     }
-    public TheDevLizardModule(Lizard parent, Color effectColorA, Color effectColorB)
+    internal TheDevLizardColorModule(Lizard parent, Color effectColorA, Color effectColorB)
     {
-        this.lastTimestacker = 0;
         this.effectColorA = effectColorA;
         this.effectColorB = effectColorB;
     }
-    public float lastTimestacker;
     public Color effectColorA;
     public Color effectColorB;
-
 }
 
 public class LizardHooks
@@ -59,34 +55,29 @@ public class LizardHooks
     {
         if (self.lizard.Template.type == CreatureTemplateType.TheDevLizard)
         {
-            TheDevLizardModule devlizmodule;
-            if ((self.lizard as TheDevLizard).devlizmodule != null)
+            // Just borrowed the code from LizardGraphics.
+            if (self.whiteFlicker > 0 && (self.whiteFlicker > 15 || self.everySecondDraw))
             {
-                devlizmodule = (self.lizard as TheDevLizard).devlizmodule;
-
-                // Just borrowed the code from LizardGraphics.
-                if (self.whiteFlicker > 0 && (self.whiteFlicker > 15 || self.everySecondDraw))
-                {
-                    return Color.white;
-                }
-                float num = Mathf.Sin((Mathf.PI * self.lizard.room.game.clock)
-                    / (90f - (1f + self.lizard.AI.excitement * 20.5f)));
-                num = Mathf.Pow(Mathf.Abs(num), 0.6f);
-
-                float num2 = 1f - Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Mathf.Lerp(self.lastBlink, self.blink, timeStacker) * 2f * Mathf.PI), 1.5f + self.lizard.AI.excitement * 1.5f);
-                if (self.headColorSetter != 0f)
-                {
-                    num2 = Mathf.Lerp(num2, (self.headColorSetter > 0f) ? 1f : 0f, Mathf.Abs(self.headColorSetter));
-                }
-                if (self.flicker > 10)
-                {
-                    num2 = self.flickerColor;
-                }
-
-                return Color.Lerp(self.ivarBodyColor, Color.Lerp(devlizmodule.effectColorB, devlizmodule.effectColorA, num),
-                    num2);
+                return Color.white;
             }
-            return self.lizard.lizardParams.standardColor;
+            float num = Mathf.Sin((Mathf.PI * self.lizard.room.game.clock)
+                / (45f - (0.5f + self.lizard.AI.excitement * 10.5f)));
+            num = Mathf.Pow(Mathf.Abs(num), 0.6f);
+
+            float num2 = 1f - Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Mathf.Lerp(self.lastBlink, self.blink, timeStacker) * 2f * Mathf.PI), 1.5f + self.lizard.AI.excitement * 1.5f);
+            if (self.headColorSetter != 0f)
+            {
+                num2 = Mathf.Lerp(num2, (self.headColorSetter > 0f) ? 1f : 0f, Mathf.Abs(self.headColorSetter));
+            }
+            if (self.flicker > 10)
+            {
+                num2 = self.flickerColor;
+            }
+
+            Color effectColorA = (self as TheDevLizardGraphics).effectColorA;
+            Color effectColorB = (self as TheDevLizardGraphics).effectColorB;
+
+            return Color.Lerp( self.ivarBodyColor, Color.Lerp(effectColorA, effectColorB, num), num2 );
         }
         return orig(self, timeStacker);
     }
@@ -103,8 +94,11 @@ public class LizardHooks
             float num = Mathf.Clamp(Mathf.InverseLerp(self.lizard.lizardParams.tailColorationStart, 0.95f, value), 0f, 1f);
             num = Mathf.Pow(num, self.lizard.lizardParams.tailColorationExponent) * self.iVars.tailColor;
 
-            //Color head = Color.Lerp(self.HeadColor2, (self as TheDevLizardGraphics).effectColorB, value);
-            Color head = self.effectColor;
+            //Color head = self.effectColor;
+            Color effectColorA = (self as TheDevLizardGraphics).effectColorA;
+            Color effectColorB = (self as TheDevLizardGraphics).effectColorB;
+            Color head = Color.Lerp(effectColorA, effectColorB, nearnessToTail);
+
             return Color.Lerp(self.ivarBodyColor, head, num);
         }
         return orig(self, nearnessToTail);
