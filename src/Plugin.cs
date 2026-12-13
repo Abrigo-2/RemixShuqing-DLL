@@ -221,5 +221,9 @@ namespace ShuqingRemix
             return Mathf.Cos(rad);
         }
 
+        internal static float PowerVariation(float value, float k)
+        {
+            return Mathf.Pow(Mathf.Abs(value), k);
+        }
     }
 }

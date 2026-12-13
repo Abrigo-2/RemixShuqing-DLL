@@ -1,8 +1,10 @@
 ﻿using LizardCosmetics;
+using Random = UnityEngine.Random;
+using RWCustom;
+using ShuqingRemix;
 using ShuqingRemix.Lizards.Hooks;
 using System;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace ShuqingRemix.Lizards;
 
@@ -25,31 +27,50 @@ sealed class TheDevLizardGraphics : LizardGraphics
         }
         cosmetics.Clear();
 
-        if (Random.value < 0.5f)
+        if (Random.value < 0.65f)
             spriteIndex = AddCosmetic(spriteIndex, new WingScales(this, spriteIndex));
         else
             this.gradientAmount = Mathf.Pow(Random.value, 1.6f) + 0.1f;
 
         if (this.iVars.tailColor < 0.2f)
-            this.iVars.tailColor = 0.2f + 0.6f * Random.value;
+            this.iVars.tailColor = 0.2f + 0.7f * Random.value;
 
         if (Random.value < 0.5f)
         {
             spriteIndex = AddCosmetic(spriteIndex, new TailGeckoScales(this, spriteIndex));
         }
+        else
+        {
+            spriteIndex = AddCosmetic(spriteIndex, new TailTuft(this, spriteIndex));
+        }
 
-        this.effectColorA = this.lizard.lizardParams.standardColor;
-        this.effectColorB = new Color(.85f, 0.1f, 1f);
+        if (Random.value < 0.07f)
+        {
+            spriteIndex = AddCosmetic(spriteIndex, new Whiskers(this, spriteIndex));
+        }
 
         spriteIndex = AddCosmetic(spriteIndex, new JumpRings(this, spriteIndex));
 
-        // Cyan lizard tail.
+
+        // Cyan lizard tail thickness.
         for (int k = 0; k < this.lizard.lizardParams.tailSegments; k++)
         {
             float num4 = Mathf.InverseLerp(0f, (float)(this.lizard.lizardParams.tailSegments - 1), (float)k);
             this.tail[k].rad += Mathf.Sin(Mathf.Pow(num4, 0.7f) * Mathf.PI) * 2.5f;
             this.tail[k].rad *= 1f - Mathf.Sin(Mathf.InverseLerp(0f, 0.4f, num4) * Mathf.PI) * 0.5f;
         }
+
+        // And wrap effect colors around the HSL hue spectrum.
+        Vector3 effectHSL_A = Custom.RGB2HSL(this.lizard.lizardParams.standardColor);
+        effectHSL_A.x -= 0.03f * ShuqingRemixFeatures.PowerVariation(Random.value, 3.8f);
+        if (effectHSL_A.x < 0f) effectHSL_A.x += 1f;
+
+        Vector3 effectHSL_B = Custom.RGB2HSL(new Color(.85f, 0.1f, 1f));
+        effectHSL_B.x += 0.03f * ShuqingRemixFeatures.PowerVariation(Random.value, 3.8f);
+        if (effectHSL_B.x > 1f) effectHSL_A.x -= 1f;
+
+        this.effectColorA = Custom.HSL2RGB(effectHSL_A.x, effectHSL_A.y, effectHSL_A.z);
+        this.effectColorB = Custom.HSL2RGB(effectHSL_B.x, effectHSL_B.y, effectHSL_B.z);
 
 
         Random.state = state;
@@ -117,6 +138,14 @@ sealed class TheDevLizardGraphics : LizardGraphics
                 this.ivarBodyColor = this.palette.blackColor;
 
             this.ColorBody(sLeaser, this.ivarBodyColor);
+
+            // Tail gradient...!
+            for (int j = 0; j < (sLeaser.sprites[this.SpriteTail] as TriangleMesh).verticeColors.Length; j++)
+            {
+                float t = (float)(j / 2) * 2f / (float)((sLeaser.sprites[this.SpriteTail] as TriangleMesh).verticeColors.Length - 1);
+                (sLeaser.sprites[this.SpriteTail] as TriangleMesh).verticeColors[j] = this.BodyColor(Mathf.Lerp(this.bodyLength / this.BodyAndTailLength, 1f, t));
+            }
+
 
             // Keep the head black
             sLeaser.sprites[this.SpriteHeadStart].color = this.ivarBodyColor;

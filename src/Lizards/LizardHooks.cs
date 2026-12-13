@@ -26,6 +26,7 @@ public class LizardHooks
 
         // Fix cosmetics!
         On.LizardCosmetics.JumpRings.DrawSprites += TheDevLizard_JumpRings_DrawSprites;
+        On.LizardCosmetics.LongBodyScales.DrawSprites += TheDevLizard_LongBodyScales_DrawSprites;
     }
 
 
@@ -183,7 +184,7 @@ public class LizardHooks
             lizardBreedParams.tongueWarmUp = 8;
             lizardBreedParams.tongueSegments = 7;
             lizardBreedParams.tongueChance = 1f / 3f;
-            lizardBreedParams.danger = 0.9f;
+            lizardBreedParams.danger = 0.9f-0.5f;
 
             List<TileTypeResistance> list = [];
             List<TileConnectionResistance> list2 = [];
@@ -208,8 +209,8 @@ public class LizardHooks
 
 
                 dangerousToPlayer = lizardBreedParams.danger,
-                visualRadius = 990f,
-                waterVision = 0.4f,
+                visualRadius = 990f*2f,
+                waterVision = 0.4f+0.1f,
                 throughSurfaceVision = 0.85f,
 
                 doPreBakedPathing = false,
@@ -236,6 +237,7 @@ public class LizardHooks
 
             creatureTemplate.damageRestistances[(int)Creature.DamageType.Bite, 0] = 2.5f * 10f;
             creatureTemplate.damageRestistances[(int)Creature.DamageType.Bite, 1] = 3f * 10f;
+            creatureTemplate.damageRestistances[(int)Creature.DamageType.Explosion, 0] = 1.9f * 9f;
             return creatureTemplate;
         }
         return orig(type, lizardAncestor, pinkTemplate, blueTemplate, greenTemplate);
@@ -314,7 +316,16 @@ public class LizardHooks
                 }
             }
         }
+    }
 
+    private static void TheDevLizard_LongBodyScales_DrawSprites (On.LizardCosmetics.LongBodyScales.orig_DrawSprites orig, LizardCosmetics.LongBodyScales self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+    {
+        orig(self, sLeaser, rCam, timeStacker, camPos);
+
+        if (self.lGraphics.lizard.Template.type == CreatureTemplateType.TheDevLizard)
+        {
+            self.ApplyPalette(sLeaser, rCam, self.palette);
+        }
     }
 
 
