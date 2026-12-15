@@ -3,6 +3,7 @@ using RWCustom;
 
 namespace ShuqingRemix.Lizards;
 
+// Borrowed from echo-ify's Lizard Template !!!
 sealed class TheDevLizard : Lizard
 {
     public TheDevLizard(AbstractCreature abstractCreature, World world) : base(abstractCreature, world)

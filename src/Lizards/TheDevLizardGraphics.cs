@@ -35,7 +35,7 @@ sealed class TheDevLizardGraphics : LizardGraphics
         if (this.iVars.tailColor < 0.2f)
             this.iVars.tailColor = 0.2f + 0.7f * Random.value;
 
-        if (Random.value < 0.5f)
+        if (Random.value < 0.6f)
         {
             spriteIndex = AddCosmetic(spriteIndex, new TailGeckoScales(this, spriteIndex));
         }

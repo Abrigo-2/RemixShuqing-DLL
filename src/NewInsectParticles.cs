@@ -2,25 +2,6 @@
 using RWCustom;
 using System;
 using UnityEngine;
-using static CosmeticInsectType;
-
-public class CosmeticInsectType
-{
-    public static CosmeticInsect.Type MyCoolEpicHotAwesomeBugge;
-    public static RoomSettings.RoomEffect.Type MyCoolEpicHotAwesomeBuggeRoomEffect;
-
-    public static void RegisterValues()
-    {
-        MyCoolEpicHotAwesomeBugge = new CosmeticInsect.Type("MyCoolEpicHotAwesomeBugge", true);
-        MyCoolEpicHotAwesomeBuggeRoomEffect = new RoomSettings.RoomEffect.Type("MyCoolEpicHotAwesomeBuggeRoomEffect", true);
-    }
-
-    public static void UnregisterValues()
-    {
-        if (MyCoolEpicHotAwesomeBugge != null) { MyCoolEpicHotAwesomeBugge.Unregister(); MyCoolEpicHotAwesomeBugge = null; }
-        if (MyCoolEpicHotAwesomeBuggeRoomEffect != null) { MyCoolEpicHotAwesomeBuggeRoomEffect.Unregister(); MyCoolEpicHotAwesomeBuggeRoomEffect = null; }
-    }
-}
 
 
 public class MyCoolEpicHotAwesomeBuggeHooks
@@ -31,7 +12,12 @@ public class MyCoolEpicHotAwesomeBuggeHooks
         On.InsectCoordinator.RoomEffectToInsectType += InsectCoordinator_RoomEffectToInsectType;
         On.InsectCoordinator.CreateInsect += InsectCoordinator_CreateInsect;
     }
-
+    public static void Unhook()
+    {
+        On.Room.Loaded -= Room_Loaded;
+        On.InsectCoordinator.RoomEffectToInsectType -= InsectCoordinator_RoomEffectToInsectType;
+        On.InsectCoordinator.CreateInsect -= InsectCoordinator_CreateInsect;
+    }
 
     private static void InsectCoordinator_CreateInsect(On.InsectCoordinator.orig_CreateInsect orig, InsectCoordinator self, CosmeticInsect.Type type, Vector2 pos, InsectCoordinator.Swarm swarm)
     {
@@ -63,7 +49,7 @@ public class MyCoolEpicHotAwesomeBuggeHooks
 
     private static CosmeticInsect.Type InsectCoordinator_RoomEffectToInsectType(On.InsectCoordinator.orig_RoomEffectToInsectType orig, RoomSettings.RoomEffect.Type type)
     {
-        if (type == CosmeticInsectType.MyCoolEpicHotAwesomeBuggeRoomEffect) // replace with your room effect type
+        if (type == DevtoolsType.MyCoolEpicHotAwesomeBuggeRoomEffect) // replace with your room effect type
         {
             return CosmeticInsectType.MyCoolEpicHotAwesomeBugge; // replace with your CosmeticInsect.Type
         }
@@ -78,7 +64,7 @@ public class MyCoolEpicHotAwesomeBuggeHooks
         {
             for (int i = 0; i < self.roomSettings.effects.Count; i++)
             {
-                if (self.roomSettings.effects[i].type == CosmeticInsectType.MyCoolEpicHotAwesomeBuggeRoomEffect) // Add your insect(s) here
+                if (self.roomSettings.effects[i].type == DevtoolsType.MyCoolEpicHotAwesomeBuggeRoomEffect) // Add your insect(s) here
                 {
                     if (self.insectCoordinator == null)
                     {

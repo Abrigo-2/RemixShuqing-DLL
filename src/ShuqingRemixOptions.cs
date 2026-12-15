@@ -90,10 +90,11 @@ public class ShuqingRemixOptions : OptionInterface
         OpContainer creditContainer = new OpContainer(new Vector2(0f, 0f));
         mopTab.AddItems(creditContainer);
         current_Label_Line = 0;
-        UIelement[] array3 = new UIelement[2]
+        UIelement[] array3 = new UIelement[3]
         {
             NewLabelLine("yeremail for composing the threat variation \nfor Column of Spiritualism! (in under an hour!!).", "", 2),
-            NewLabelLine("echo-ify for the fisobs lizard template! it helped out a lot...", ""),
+            NewLabelLine("echo-ify (github) for the fisobs lizard template! it helped out a lot!", ""),
+            NewLabelLine("Mystileaf Fleur (steam workshop) for Critter's slugnpc spawn code! \ni couldn't figure it out myself", "", 2)
         };
         creditTab.AddItems(array3);
 

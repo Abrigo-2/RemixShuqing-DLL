@@ -1,5 +1,5 @@
 ﻿global using ShuqingRemix.Lizards;
-global using static ShuqingRemix.Lizards.LizardEnums;
+global using static ShuqingRemix.ShuqingRemixEnums;
 using BepInEx;
 using BepInEx.Logging;
 using Fisobs.Core;
@@ -13,18 +13,20 @@ using On;
 using RWCustom;
 using Shuqing;
 using Shuqing.ShuqingPlayer;
-using ShuqingRemix.StoryChanges;
+using ShuqingRemix.Gameplay;
 using ShuqingRemix.Lizards.Hooks;
+using ShuqingRemix.SlugNPCs;
+using ShuqingRemix.StoryChanges;
 using SlugBase.Assets;
 using SlugBase.Features;
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.Remoting.Contexts;
 using System.Security.Permissions;
 using System.Threading;
 using UnityEngine;
 using static SlugBase.Features.FeatureTypes;
-using ShuqingRemix.Gameplay;
 
 // does this actually do anything
 #pragma warning disable CS0618
@@ -47,6 +49,9 @@ namespace ShuqingRemix
         internal static GameChanges gameChanges = new GameChanges();
         internal static ShuqingRemixOptions options;
 
+        
+        public static readonly EntityID TheStrangerID = new EntityID(-1, 1987);
+        public static Vector2 RealizingStrangerNPCPos;
 
         // Variables for disabling the weird blue glow during the void sea cutscene (too hard...)
         //Color color = RainWorld.SaturatedGold * ((this.inEndingRoom && !rCam.voidSeaMode) ? 2f : 1f);
@@ -59,15 +64,12 @@ namespace ShuqingRemix
             On.RainWorld.OnModsInit += Extras.WrapInit(LoadResources);
             On.RainWorld.OnModsInit += ManualHooks;
 
-            // Enums...
-            ShuqingRemixConversationID.RegisterValues();
-            CosmeticInsectType.RegisterValues();
-            LizardEnums.Register();
+            // Enums....
+            ShuqingRemixEnums.Register();
 
             gameChanges.Hook();
             ShuqingRemixStoryChanges.Hook();
 
-            
             // New Creatures!
             MyCoolEpicHotAwesomeBuggeHooks.Hook();
             LizardHooks.Hook();
@@ -77,11 +79,11 @@ namespace ShuqingRemix
         public void OnDisable()
         {
             // Enums.... hiss
-            ShuqingRemixConversationID.UnregisterValues();
-            CosmeticInsectType.UnregisterValues();
-            LizardEnums.Unregister();
+            ShuqingRemixEnums.Unregister();
 
             ShuqingRemixStoryChanges.Unhook();
+
+            MyCoolEpicHotAwesomeBuggeHooks.Unhook();
         }
         // Load any resources, such as sprites or sounds
         private void LoadResources(RainWorld rainWorld)
@@ -161,7 +163,7 @@ namespace ShuqingRemix
             Futile.atlasManager.LoadAtlas("atlases/TheDevLizardEyes");
             Futile.atlasManager.LoadAtlas("atlases/Kill_DevLizard_Icon");
         }
-
+        
 
         // Manual Hooks of Shame.
         // Same as Shuqing_Jump, but adjusts the vector angle for horizontal and vertical boosts.

@@ -14,30 +14,10 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using UnityEngine;
-using static ShuqingRemixConversationID;
-
-public class ShuqingRemixConversationID
-{
-    public static Conversation.ID Unidentified;
-    public static PlacedObject.Type ConversationSpeaker;
-
-    public static void RegisterValues()
-    {
-        Unidentified = new Conversation.ID("Unidentified", true);
-        ConversationSpeaker = new PlacedObject.Type("ConversationSpeaker", true);
-    }
-
-    public static void UnregisterValues()
-    {
-        if (Unidentified != null) { Unidentified.Unregister(); Unidentified = null; }
-        if (ConversationSpeaker != null) { ConversationSpeaker.Unregister(); ConversationSpeaker = null; }
-    }
-}
 
 
 namespace ShuqingRemix.StoryChanges
 {
-
     internal class ShuqingRemixStoryChanges
     {
         public static void Hook()
@@ -48,12 +28,20 @@ namespace ShuqingRemix.StoryChanges
             On.PlacedObject.GenerateEmptyData += ConversationSpeaker_GenerateEmptyData;
             On.DevInterface.ObjectsPage.CreateObjRep += ConversationSpeaker_CreateObjRep;
 
+            On.RainWorldGame.GoToRedsGameOver += StartShuqingAltEnding;
             On.Menu.SlugcatSelectMenu.SlugcatPage.AddAltEndingImage += Add_ShuqingBack_AltEndingImage;
         }
 
         public static void Unhook()
         {
             On.GhostConversation.AddEvents -= Ghost_AddEvents;
+
+            On.Room.Loaded -= Room_Loaded;
+            On.PlacedObject.GenerateEmptyData -= ConversationSpeaker_GenerateEmptyData;
+            On.DevInterface.ObjectsPage.CreateObjRep -= ConversationSpeaker_CreateObjRep;
+
+            On.RainWorldGame.GoToRedsGameOver -= StartShuqingAltEnding;
+            On.Menu.SlugcatSelectMenu.SlugcatPage.AddAltEndingImage -= Add_ShuqingBack_AltEndingImage;
         }
 
         // Overwrite existing echo dialogue.
@@ -89,7 +77,7 @@ namespace ShuqingRemix.StoryChanges
             {
                 for (int i = 0; i < self.roomSettings.placedObjects.Count; i++)
                 {
-                    if (self.roomSettings.placedObjects[i].type == ShuqingRemixConversationID.ConversationSpeaker)
+                    if (self.roomSettings.placedObjects[i].type == DevtoolsType.ConversationSpeaker)
 					{
                         self.AddObject(new PhantomConversationSpeaker(self, self.roomSettings.placedObjects[i]));
                     }
@@ -99,7 +87,7 @@ namespace ShuqingRemix.StoryChanges
 
         private static void ConversationSpeaker_GenerateEmptyData(On.PlacedObject.orig_GenerateEmptyData orig, PlacedObject self)
         {
-            if (self.type == ShuqingRemixConversationID.ConversationSpeaker)
+            if (self.type == DevtoolsType.ConversationSpeaker)
             {
                 self.data = new PlacedObject.ResizableObjectData(self);
                 return;
@@ -110,7 +98,7 @@ namespace ShuqingRemix.StoryChanges
 
         private static void ConversationSpeaker_CreateObjRep(On.DevInterface.ObjectsPage.orig_CreateObjRep orig, DevInterface.ObjectsPage self, PlacedObject.Type tp, PlacedObject pObj)
         {
-            if (tp == ShuqingRemixConversationID.ConversationSpeaker)
+            if (tp == DevtoolsType.ConversationSpeaker)
             {
                 if (pObj == null)
                 {
@@ -155,6 +143,7 @@ namespace ShuqingRemix.StoryChanges
                 }
 
                 // Enable flatmode if not the higgest quality setting. Should check it out with slugbase...
+                // if (ModManager.MMF && world.game.rainWorld.options.quality == Options.Quality.LOW)
                 //this.flatMode = (menu.manager.rainWorld.flatIllustrations || (ModManager.MMF && (menu.manager.rainWorld.options.quality == Options.Quality.MEDIUM || menu.manager.rainWorld.options.quality == Options.Quality.LOW)));
 
                 self.slugcatImage = new Menu.InteractiveMenuScene(self.menu, self, sceneID);
@@ -165,8 +154,24 @@ namespace ShuqingRemix.StoryChanges
                 orig(self);
             }
         }
-        
 
+        public static void StartShuqingAltEnding(On.RainWorldGame.orig_GoToRedsGameOver orig, RainWorldGame game)
+        {
+            if (game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
+            {
+                game.cameras[0].ExitCutsceneMode();
+
+                SaveState save = game.GetStorySession.saveState;
+                save.denPosition = "RWS_emhillshelt2";
+                save.deathPersistentSaveData.altEnding = true;
+                save.deathPersistentSaveData.ascended = false;
+                save.AppendCycleToStatistics(game.Players[0].realizedCreature as Player, game.GetStorySession, false, 0);
+
+                game.manager.statsAfterCredits = true;
+            }
+
+            orig(game);
+        }
     }
 
 
@@ -174,22 +179,6 @@ namespace ShuqingRemix.StoryChanges
     {
 
         public DialogBox dialogBox;
-        /*
-        {
-            get
-            {
-                if (this.currentConversation != null)
-                {
-                    return this.currentConversation.dialogBox;
-                }
-                if (this.room.game.cameras[0].hud.dialogBox == null)
-                {
-                    this.room.game.cameras[0].hud.InitDialogBox();
-                }
-                return this.room.game.cameras[0].hud.dialogBox;
-            }
-        }
-        */
 
         public PhantomConversationSpeaker(Room room, PlacedObject placedObject)
         {
@@ -198,14 +187,19 @@ namespace ShuqingRemix.StoryChanges
             this.rad = (placedObject.data as PlacedObject.ResizableObjectData).Rad;
             this.room = room;
 
+            this.players = room.game.Players;
+
             this.conversationSaveID = room.roomSettings.name + "-PhantomSpoke";
             this.conversationStartedAndSaved = room.game.GetStorySession.saveState.unrecognizedSaveStrings.Contains(conversationSaveID);
+
+            this.id = room.roomSettings.name;
         }
         public Vector2 pos;
         public float rad;
         public PlacedObject placedObject;
         public PhantomConversation currentConversation;
         public string id;
+        private List<AbstractCreature> players;
 
         public bool conversationActive;
         private string conversationSaveID;
@@ -216,12 +210,15 @@ namespace ShuqingRemix.StoryChanges
         // heck yeah babei lemme just hardcode a buncha values letsgoooooooo
         public override void Update(bool eu)
         {
+            if (this.room == null) return;
+            if (this.room.game == null) return;
+
             if (endingStarted)
             {
                 endingStartCounter++;
                 if (endingStartCounter > endingStartCounterMax)
                 {
-                    StartAltEnding();
+                    this.room.game.GoToRedsGameOver();
                     endingStarted = false;
                     endingStartCounter = 0;
                     return;
@@ -251,7 +248,11 @@ namespace ShuqingRemix.StoryChanges
                 }
                 if (this.conversationStartedButPlayerLeftCounter > 40)
                 {
-                    this.PlayerLeftConversation();
+                    if (this.PlayerLeftConversation())
+                    {
+                        this.conversationActive = false;
+                        return;
+                    }
                 }
             }
 
@@ -285,9 +286,9 @@ namespace ShuqingRemix.StoryChanges
         {
             if (this.room.game.cameras[0].hud.dialogBox == null)
             {
-                this.room.game.cameras[0].hud.InitDialogBox();
+                dialogBox = this.room.game.cameras[0].hud.InitDialogBox();
             }
-            this.currentConversation = new PhantomConversation(ShuqingRemixConversationID.Unidentified, this, this.room.game.cameras[0].hud.dialogBox);
+            this.currentConversation = new PhantomConversation(ConversationID.Unidentified, this, dialogBox);
             this.conversationActive = true;
 
             room.game.GetStorySession.saveState.unrecognizedSaveStrings.Add(conversationSaveID);
@@ -296,16 +297,38 @@ namespace ShuqingRemix.StoryChanges
             this.id = this.room.roomSettings.name;
         }
 
-        private void PlayerLeftConversation()
+        private bool PlayerLeftConversation()
         {
             if (this.id == "rws_lizai")
             {
-                this.conversationActive = false;
+                if (this.dialogBox != null) this.dialogBox.Interrupt("Okay, bye!", 0);
+                return true;
             }
             else if (this.id == "rws_shuqend")
             {
-                this.endingStarted = true;
+                if (this.dialogBox != null) this.dialogBox.Interrupt("WHERE ARE YOU GOING!?", 0);
+
+                for (int i = 0; i < this.players.Count; i++)
+                {
+                    if (this.players[i].realizedCreature != null)
+                    {
+                        if (i==0)
+                            this.players[0].realizedCreature.room.PlaySound(SoundID.Firecracker_Bang, this.room.game.Players[i].realizedCreature.mainBodyChunk, false, 1f, 0.87f);
+                        this.players[i].realizedCreature.room.AddObject(new ShockWave((this.room.game.Players[i].realizedCreature.graphicsModule as PlayerGraphics).head.pos, 100f, 0.07f, 6, false));
+
+                        this.players[i].realizedCreature.Stun(555);
+                    }
+                }
+
+
+                this.room.game.GoToRedsGameOver();
+                this.endingStarted = false;
+                endingStartCounter = 0;
+
+                return true;
             }
+
+            return false;
         }
 
         public string ReplaceParts(string s)
@@ -332,58 +355,13 @@ namespace ShuqingRemix.StoryChanges
 
         public bool endingStarted;
         public int endingStartCounter;
-        public int endingStartCounterMax = 220;
-        private void StartAltEnding()
-        {
-            Room room = this.room;
-            RainWorldGame game = room.game;
-            ProcessManager manager = game.manager;
-            RainWorld rainWorld = manager.rainWorld;
-            PlayerProgression progression = rainWorld.progression;
-            SaveState state = game.GetStorySession.saveState;
-            DeathPersistentSaveData data = state.deathPersistentSaveData;
-
-            game.cameras[0].ExitCutsceneMode();
-            MusicPlayer musicPlayer = manager.musicPlayer;
-            if (musicPlayer != null)
-            {
-                musicPlayer.FadeOutAllSongs(20f);
-            }
-            //CustomScene selectMenuScene;
-            /*if ( SlugBase.Assets.CustomScene.Registry
-                .TryGet(ShuqingRemixFeatures.Shuqing_SelectMenuScene_ID, out selectMenuScene) )
-            {
-                selectMenuScene.SetSelectMenuScene(state, ShuqingRemixFeatures.Shuqing_AltEndScene_ID);
-            }*/
-
-            bool flag2 = !rainWorld.saveBackedUp;
-            if (flag2)
-            {
-                rainWorld.saveBackedUp = true;
-                progression.BackUpSave("_Backup");
-            }
-            SaveState.forcedEndRoomToAllowwSave = "RWS_emhillshelt2";
-            state.SessionEnded(game, true, false);
-            SaveState.forcedEndRoomToAllowwSave = "";
-
-            manager.statsAfterCredits = true;
-            manager.desiredCreditsSong = "RW_8 - Sundown";
-            manager.RequestMainProcessSwitch(ProcessManager.ProcessID.Credits);
-
-            SlugBase.Assets.CustomScene.SetSelectMenuScene(state, ShuqingRemixFeatures.Shuqing_AltEndScene_ID);
-            data.altEnding = true;
-            data.ascended = false;
-            manager.specialUnlockText = "";
-            state.denPosition = "RWS_emhillshelt2";
-            progression.SaveWorldStateAndProgression(false);
-        }
-
+        public int endingStartCounterMax = 40;
+        
     }
 
 
     public class PhantomConversation : Conversation
     {
-        // Token: 0x06001759 RID: 5977 RVA: 0x001A2CCE File Offset: 0x001A0ECE
         public PhantomConversation(Conversation.ID id, PhantomConversationSpeaker speaker, DialogBox dialogBox) : base(speaker, id, dialogBox)
         {
             this.speaker = speaker;
@@ -467,7 +445,6 @@ namespace ShuqingRemix.StoryChanges
             }
         }
 
-        // Token: 0x04001510 RID: 5392
         public PhantomConversationSpeaker speaker;
     }
 

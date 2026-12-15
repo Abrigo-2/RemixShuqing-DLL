@@ -11,11 +11,8 @@ using Watcher;
 namespace ShuqingRemix.Gameplay
 {
     // Same as LizardBubble, but made compatible with PlayerGraphics. (slugcats!)
-    // Token: 0x02000215 RID: 533
     public class PlayerBubble : CosmeticSprite
     {
-        // Token: 0x170003F7 RID: 1015
-        // (get) Token: 0x060018B7 RID: 6327 RVA: 0x001C8673 File Offset: 0x001C6873
         public float Stickiness
         {
             get
@@ -24,7 +21,6 @@ namespace ShuqingRemix.Gameplay
             }
         }
 
-        // Token: 0x060018B8 RID: 6328 RVA: 0x001C86A4 File Offset: 0x001C68A4
         public PlayerBubble(PlayerGraphics playerGraphics, float intensity, float stickiness, float extraSpeed, Color startColor)
         {
             this.playerGraphics = playerGraphics;
@@ -56,7 +52,6 @@ namespace ShuqingRemix.Gameplay
             return num;
         }
 
-        // Token: 0x060018B9 RID: 6329 RVA: 0x001C8868 File Offset: 0x001C6A68
         public override void Update(bool eu)
         {
             this.vel = Vector3.Slerp(this.vel, Custom.DegToVec(UnityEngine.Random.value * 360f), 0.2f);
@@ -114,7 +109,6 @@ namespace ShuqingRemix.Gameplay
             base.Update(eu);
         }
 
-        // Token: 0x060018BA RID: 6330 RVA: 0x001C8B81 File Offset: 0x001C6D81
         public override void InitiateSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
         {
             sLeaser.sprites = new FSprite[1];
@@ -122,7 +116,6 @@ namespace ShuqingRemix.Gameplay
             this.AddToContainer(sLeaser, rCam, null);
         }
 
-        // Token: 0x060018BB RID: 6331 RVA: 0x001C8BAC File Offset: 0x001C6DAC
         public override void DrawSprites(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
         {
             float num = 0.625f * Mathf.Lerp(Mathf.Lerp(Mathf.Sin(3.1415927f * this.lastLife), this.lastLife, 0.5f), Mathf.Lerp(Mathf.Sin(3.1415927f * this.life), this.life, 0.5f), timeStacker);
@@ -162,12 +155,10 @@ namespace ShuqingRemix.Gameplay
             base.DrawSprites(sLeaser, rCam, timeStacker, camPos);
         }
 
-        // Token: 0x060018BC RID: 6332 RVA: 0x001C8E84 File Offset: 0x001C7084
         public override void ApplyPalette(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
         {
         }
 
-        // Token: 0x060018BD RID: 6333 RVA: 0x001C8E88 File Offset: 0x001C7088
         public override void AddToContainer(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, FContainer newContatiner)
         {
             newContatiner ??= rCam.ReturnFContainer("Midground");
@@ -178,51 +169,22 @@ namespace ShuqingRemix.Gameplay
             }
         }
 
-        // Token: 0x04001638 RID: 5688
         public PlayerGraphics playerGraphics;
 
         public Color startColor;
-
-        // Token: 0x04001639 RID: 5689
         public float life;
-
-        // Token: 0x0400163A RID: 5690
         private float lastLife;
-
-        // Token: 0x0400163B RID: 5691
         public int lifeTime;
-
-        // Token: 0x0400163C RID: 5692
         private float hollowNess;
-
-        // Token: 0x0400163D RID: 5693
         public bool hollow;
-
-        // Token: 0x0400163E RID: 5694
         public Vector2 originPoint;
-
-        // Token: 0x0400163F RID: 5695
         public bool stuckToOrigin;
-
-        // Token: 0x04001640 RID: 5696
         public bool freeFloating;
-
-        // Token: 0x04001641 RID: 5697
         public Vector2 liberatedOrigin;
-
-        // Token: 0x04001642 RID: 5698
         public Vector2 liberatedOriginVel;
-
-        // Token: 0x04001643 RID: 5699
         public Vector2 lastLiberatedOrigin;
-
-        // Token: 0x04001644 RID: 5700
         public float lifeTimeWhenFree;
-
-        // Token: 0x04001645 RID: 5701
         public float stickiness;
-
-        // Token: 0x04001646 RID: 5702
         private string[] _PlayerBubbleName = new string[]
         {
         "LizardBubble0",

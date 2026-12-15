@@ -101,6 +101,9 @@ namespace ShuqingRemix.Gameplay
             bool isjmp = self.input[0].jmp;
             orig.Invoke(self, eu);
 
+            if (self.room == null) return;
+            if (self.room.game == null) return;
+
             // Only run the following code for the Shuqing!
             if (self.room.world.game.StoryCharacter != ShuqingRemixFeatures.Shuqing_Name)
             {
@@ -163,6 +166,10 @@ namespace ShuqingRemix.Gameplay
         public void Player_Update_ExhaustionBubbles(On.Player.orig_Update orig, Player self, bool eu)
         {
             orig.Invoke(self, eu);
+
+            if (!(self.room != null)) return;
+            if (!(self.room.game != null)) return;
+
             // Only run the following code for the Shuqing!
             if (self.room.world.game.StoryCharacter != ShuqingRemixFeatures.Shuqing_Name)
             {
@@ -270,8 +277,11 @@ namespace ShuqingRemix.Gameplay
         {
             orig(self);
 
+            if (self.game == null) return;
+
             bool Tutorial_Started = self.game.GetStorySession.saveState.unrecognizedSaveStrings.Contains(SaveDataID + "-Begin");
             bool Tutorial_Ended = self.game.GetStorySession.saveState.unrecognizedSaveStrings.Contains(SaveDataID + "-End");
+
 
             // Quit if not playing a story campaign.
             if (self.game.session is not StoryGameSession)
@@ -280,7 +290,7 @@ namespace ShuqingRemix.Gameplay
                 return;
             }
             // Quit if not playing as the Shuqing or if not at the tutorial room.
-            else if (self.world.game.StoryCharacter != ShuqingRemixFeatures.Shuqing_Name || self.roomSettings.name != TriggerRoomName)
+            else if (self.game.StoryCharacter != ShuqingRemixFeatures.Shuqing_Name || self.roomSettings.name != TriggerRoomName)
             {
                 if (!Tutorial_Started) { this._message = 0; }
                 return;
