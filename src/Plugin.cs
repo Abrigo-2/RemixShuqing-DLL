@@ -51,7 +51,6 @@ namespace ShuqingRemix
 
         
         public static readonly EntityID TheStrangerID = new EntityID(-1, 1987);
-        public static Vector2 RealizingStrangerNPCPos;
 
         // Variables for disabling the weird blue glow during the void sea cutscene (too hard...)
         //Color color = RainWorld.SaturatedGold * ((this.inEndingRoom && !rCam.voidSeaMode) ? 2f : 1f);
@@ -74,6 +73,8 @@ namespace ShuqingRemix
             MyCoolEpicHotAwesomeBuggeHooks.Hook();
             LizardHooks.Hook();
             Content.Register(new TheDevLizardCritob());
+
+            SlugNPCHooks.Hook();
         }
 
         public void OnDisable()
@@ -84,6 +85,7 @@ namespace ShuqingRemix
             ShuqingRemixStoryChanges.Unhook();
 
             MyCoolEpicHotAwesomeBuggeHooks.Unhook();
+            SlugNPCHooks.Unhook();
         }
         // Load any resources, such as sprites or sounds
         private void LoadResources(RainWorld rainWorld)
