@@ -1,4 +1,5 @@
 ﻿using BepInEx.Logging;
+using JollyCoop;
 using MonoMod.RuntimeDetour;
 using MoreSlugcats;
 using RWCustom;
@@ -7,10 +8,14 @@ using SlugBase.DataTypes;
 using SlugBase.SaveData;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using UnityEngine;
+using Color = UnityEngine.Color;
+
 
 namespace ShuqingRemix.SlugNPCs;
 
@@ -26,6 +31,8 @@ public class SlugNPCHooks
         On.PlayerGraphics.ctor += StrangerNPC_PlayerGraphics;
         */
         On.Player.ctor += StrangerNPC_ctor;
+        On.PlayerGraphics.InitiateSprites += StrangerNPC_PlayerGraphics_InitiateSprites;
+        On.PlayerGraphics.DrawSprites += PlayerGraphics_DrawSprites;
         On.PlayerGraphics.Update += StrangerNPC_PlayerGraphics_Update;
     }
     public static void Unhook()
@@ -37,6 +44,8 @@ public class SlugNPCHooks
         On.PlayerGraphics.ctor -= StrangerNPC_PlayerGraphics;
         */
         On.Player.ctor -= StrangerNPC_ctor;
+        On.PlayerGraphics.InitiateSprites -= StrangerNPC_PlayerGraphics_InitiateSprites;
+        On.PlayerGraphics.DrawSprites -= PlayerGraphics_DrawSprites;
         On.PlayerGraphics.Update -= StrangerNPC_PlayerGraphics_Update;
     }
 
@@ -51,6 +60,8 @@ public class SlugNPCHooks
         }
     }
 
+
+    // Player / PlayerGraphics
     private static void StrangerNPC_ctor(On.Player.orig_ctor orig, Player self, AbstractCreature abstractCreature, World world)
     {
         orig(self, abstractCreature, world);
@@ -60,7 +71,35 @@ public class SlugNPCHooks
         {
             ShuqingRemixFeatures.Logger.LogMessage("THIS PUP IS THE STRANGER.");
             self.npcStats.Dark = false;
-            self.npcStats.EyeColor = Mathf.Pow(UnityEngine.Random.Range(0f, 1f), 2f - 0.9f * 1.5f);
+            self.npcStats.EyeColor = 0.18133f;
+        }
+    }
+
+    private static int StrangerSpritesLength;
+    private static int StrangerREMTick = 0;
+    private static float StrangerREMShift = 0f;
+    private static void StrangerNPC_PlayerGraphics_InitiateSprites(On.PlayerGraphics.orig_InitiateSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
+    {
+        orig(self, sLeaser, rCam);
+
+        bool isStranger = (self.player.abstractCreature.ID.RandomSeed == ShuqingRemixFeatures.TheStrangerID.RandomSeed);
+        if (isStranger)
+        {
+            self.markBaseAlpha = 1f;
+            // Replace existing bodyparts
+            sLeaser.sprites[0].element = Futile.atlasManager.GetElementWithName("TheStrangerBodyA");
+            sLeaser.sprites[0].scaleY *= 1.4f;
+
+            //TriangleMesh triangleMesh = sLeaser.sprites[2] as TriangleMesh;
+            //triangleMesh.element = Futile.atlasManager.GetElementWithName("TheStrangerTailTexture");
+
+            // Add eye pupils...
+            StrangerSpritesLength = sLeaser.sprites.Length;
+            Array.Resize<FSprite>(ref sLeaser.sprites, StrangerSpritesLength + 1);
+
+            sLeaser.sprites[StrangerSpritesLength] = new FSprite("HeadA0", true);
+
+            self.AddToContainer(sLeaser, rCam, null);
         }
     }
 
@@ -72,10 +111,7 @@ public class SlugNPCHooks
 
         if (isStranger)
         {
-            self.markBaseAlpha = 1f;
-
-            self.markAlpha = Custom.LerpAndTick(self.markAlpha, 1f + Mathf.Pow(UnityEngine.Random.value, 4f), 0.1f, 0.033333335f);
-            //Custom.LerpAndTick(self.markAlpha, Mathf.Clamp(Mathf.InverseLerp(30f, 80f, (float)self.player.touchedNoInputCounter) - UnityEngine.Random.value * Mathf.InverseLerp(80f, 30f, (float)self.player.touchedNoInputCounter), 0f, 1f) * self.markBaseAlpha, 0.1f, 0.033333335f);
+            self.markAlpha = 1f - 0.22f*Mathf.Pow(UnityEngine.Random.value, 4f);
         }
     }
 
@@ -83,13 +119,57 @@ public class SlugNPCHooks
     {
         orig(self, sLeaser, rCam, timeStacker, camPos);
 
-        bool isStranger = (self.player.isNPC && self.player.abstractCreature.ID.RandomSeed == ShuqingRemixFeatures.TheStrangerID.RandomSeed);
+        if (rCam.room.game.DEBUGMODE)
+            return;
+
+        bool isStranger = ((self.player.isNPC || self.player.isSlugpup) && self.player.abstractCreature.ID.RandomSeed == ShuqingRemixFeatures.TheStrangerID.RandomSeed);
         if (!isStranger)
             return;
 
-        bool flag = sLeaser.sprites.Length > 9 && sLeaser.sprites[9] != null;
-        if (!flag)
-            return;
+        // Head!
+        sLeaser.sprites[3].element = Futile.atlasManager.GetElementWithName("TheStranger" + sLeaser.sprites[3].element.name);
+        sLeaser.sprites[3].y += 6f;
+
+        if (sLeaser.sprites.Length >= StrangerSpritesLength)
+        {
+            // Eye Pupils!
+            int startSprite = StrangerSpritesLength;
+            sLeaser.sprites[startSprite].element = Futile.atlasManager.GetElementWithName("TheStranger" + sLeaser.sprites[9].element.name);
+            sLeaser.sprites[startSprite].color = new Color(1f, 1f, 1f, 2f) - rCam.currentPalette.blackColor;
+            sLeaser.sprites[startSprite].isVisible = self.player.Consious;
+            sLeaser.sprites[startSprite].alpha = sLeaser.sprites[9].alpha;
+
+            sLeaser.sprites[startSprite].x = Mathf.Lerp(sLeaser.sprites[9].x, sLeaser.sprites[3].x, 0.55f);
+            sLeaser.sprites[startSprite].y = Mathf.Lerp(sLeaser.sprites[9].y, sLeaser.sprites[3].y, 0.55f);
+            sLeaser.sprites[startSprite].y -= 1f;
+
+            StrangerREMTick++;
+            if (StrangerREMTick % 4 == 0)
+            {
+                float randomEyeshift = Mathf.Pow(UnityEngine.Random.value, 0.8f);
+                float randomEyeside = Mathf.Abs(-0.5f + UnityEngine.Random.value);
+                StrangerREMShift = 3.0f * randomEyeside * randomEyeshift;
+            } 
+            sLeaser.sprites[startSprite].x += StrangerREMShift;
+
+            //sLeaser.sprites[startSprite].rotation = sLeaser.sprites[9].rotation;
+        }
+
+        // Eyes, acting as eye sockets.
+        sLeaser.sprites[9].element = Futile.atlasManager.GetElementWithName("TheStrangerEyeSockets" + sLeaser.sprites[9].element.name);
+        sLeaser.sprites[9].color = Color.Lerp(rCam.currentPalette.blackColor, new Color(1f, 1f, 1f, 2f) - rCam.currentPalette.blackColor, self.player.npcStats.EyeColor);
+        
+        // Eye position.
+        sLeaser.sprites[9].x = Mathf.Lerp(sLeaser.sprites[9].x, sLeaser.sprites[3].x, 0.8f);
+        sLeaser.sprites[9].y = Mathf.Lerp(sLeaser.sprites[9].y, sLeaser.sprites[3].y, 0.8f);
+        sLeaser.sprites[9].y -= 3f;
+        
+
+        // Legs!
+        sLeaser.sprites[4].element = Futile.atlasManager.GetElementWithName("TheStranger" + sLeaser.sprites[4].element.name);
+
+        // Body!
+        sLeaser.sprites[0].y += 5f;
     }
 
 }

@@ -164,6 +164,13 @@ namespace ShuqingRemix
             // Load atlases!
             Futile.atlasManager.LoadAtlas("atlases/TheDevLizardEyes");
             Futile.atlasManager.LoadAtlas("atlases/Kill_DevLizard_Icon");
+
+            Futile.atlasManager.LoadAtlas("atlases/TheStrangerBody");
+            Futile.atlasManager.LoadAtlas("atlases/TheStrangerEyeSockets");
+            Futile.atlasManager.LoadAtlas("atlases/TheStrangerFace");
+            Futile.atlasManager.LoadAtlas("atlases/TheStrangerHead");
+            Futile.atlasManager.LoadAtlas("atlases/TheStrangerLegs");
+            Futile.atlasManager.LoadAtlas("atlases/TheStrangerTail");
         }
         
 
