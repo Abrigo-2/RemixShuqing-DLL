@@ -53,7 +53,7 @@ public class SlugNPCHooks
     private static void StrangerNPC_AddRoomSpecificScript(On.RoomSpecificScript.orig_AddRoomSpecificScript orig, Room room) 
     {
         string name = room.abstractRoom.name.ToUpper();
-        if (name == "GATE_RWS_LF" && room.game.IsStorySession && room.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
+        if (name == "RWS_SHUQEND" && room.game.IsStorySession && room.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
         {
             ShuqingRemixFeatures.Logger.LogMessage("Stranger ending script instanced!");
             room.AddObject( new  StrangerEnding(room) );
@@ -71,7 +71,7 @@ public class SlugNPCHooks
         {
             ShuqingRemixFeatures.Logger.LogMessage("THIS PUP IS THE STRANGER.");
             self.npcStats.Dark = false;
-            self.npcStats.EyeColor = 0.18133f;
+            self.npcStats.EyeColor = 0.3066f;
         }
     }
 
@@ -86,22 +86,39 @@ public class SlugNPCHooks
         if (isStranger)
         {
             self.markBaseAlpha = 1f;
-            // Replace existing bodyparts
+            
+            // Body (neck fluff)
             sLeaser.sprites[0].element = Futile.atlasManager.GetElementWithName("TheStrangerBodyA");
-            sLeaser.sprites[0].scaleY *= 1.4f;
+            sLeaser.sprites[0].scaleY *= logproperty_chestHeight;
 
-            //TriangleMesh triangleMesh = sLeaser.sprites[2] as TriangleMesh;
-            //triangleMesh.element = Futile.atlasManager.GetElementWithName("TheStrangerTailTexture");
-
-            // Add eye pupils...
+            // Eye pupils...
             StrangerSpritesLength = sLeaser.sprites.Length;
             Array.Resize<FSprite>(ref sLeaser.sprites, StrangerSpritesLength + 1);
+            sLeaser.sprites[StrangerSpritesLength] = new FSprite("FaceA0", true);
 
-            sLeaser.sprites[StrangerSpritesLength] = new FSprite("HeadA0", true);
+            TriangleMesh.Triangle[] tris =
+            [
+                new TriangleMesh.Triangle(0, 1, 2),
+                new TriangleMesh.Triangle(1, 2, 3),
+                new TriangleMesh.Triangle(4, 5, 6),
+                new TriangleMesh.Triangle(5, 6, 7),
+                new TriangleMesh.Triangle(8, 9, 10),
+                new TriangleMesh.Triangle(9, 10, 11),
+                new TriangleMesh.Triangle(12, 13, 14),
+                new TriangleMesh.Triangle(2, 3, 4),
+                new TriangleMesh.Triangle(3, 4, 5),
+                new TriangleMesh.Triangle(6, 7, 8),
+                new TriangleMesh.Triangle(7, 8, 9),
+                new TriangleMesh.Triangle(10, 11, 12),
+                new TriangleMesh.Triangle(11, 12, 13)
+            ];
+            TriangleMesh triangleMesh = new TriangleMesh("Futile_White", tris, true, false);
+            sLeaser.sprites[2] = triangleMesh;
 
             self.AddToContainer(sLeaser, rCam, null);
         }
     }
+
 
     private static void StrangerNPC_PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
     {
@@ -111,7 +128,12 @@ public class SlugNPCHooks
 
         if (isStranger)
         {
-            self.markAlpha = 1f - 0.22f*Mathf.Pow(UnityEngine.Random.value, 4f);
+            float nextAlpha = 1f - 0.22f * Mathf.Pow(UnityEngine.Random.value, 4f);
+            if (self.player.dead)
+                nextAlpha = 0f;
+
+            // Trying to use lerp here just doesn't work apparently.
+            self.markAlpha = nextAlpha;
         }
     }
 
@@ -128,7 +150,7 @@ public class SlugNPCHooks
 
         // Head!
         sLeaser.sprites[3].element = Futile.atlasManager.GetElementWithName("TheStranger" + sLeaser.sprites[3].element.name);
-        sLeaser.sprites[3].y += 6f;
+        sLeaser.sprites[3].y += logproperty_headpos;
 
         if (sLeaser.sprites.Length >= StrangerSpritesLength)
         {
@@ -149,27 +171,73 @@ public class SlugNPCHooks
                 float randomEyeshift = Mathf.Pow(UnityEngine.Random.value, 0.8f);
                 float randomEyeside = Mathf.Abs(-0.5f + UnityEngine.Random.value);
                 StrangerREMShift = 3.0f * randomEyeside * randomEyeshift;
-            } 
+            }
             sLeaser.sprites[startSprite].x += StrangerREMShift;
 
-            //sLeaser.sprites[startSprite].rotation = sLeaser.sprites[9].rotation;
+            sLeaser.sprites[startSprite].rotation = sLeaser.sprites[9].rotation;
         }
 
         // Eyes, acting as eye sockets.
         sLeaser.sprites[9].element = Futile.atlasManager.GetElementWithName("TheStrangerEyeSockets" + sLeaser.sprites[9].element.name);
         sLeaser.sprites[9].color = Color.Lerp(rCam.currentPalette.blackColor, new Color(1f, 1f, 1f, 2f) - rCam.currentPalette.blackColor, self.player.npcStats.EyeColor);
-        
+
         // Eye position.
         sLeaser.sprites[9].x = Mathf.Lerp(sLeaser.sprites[9].x, sLeaser.sprites[3].x, 0.8f);
         sLeaser.sprites[9].y = Mathf.Lerp(sLeaser.sprites[9].y, sLeaser.sprites[3].y, 0.8f);
         sLeaser.sprites[9].y -= 3f;
-        
+
 
         // Legs!
         sLeaser.sprites[4].element = Futile.atlasManager.GetElementWithName("TheStranger" + sLeaser.sprites[4].element.name);
 
         // Body!
-        sLeaser.sprites[0].y += 5f;
+        sLeaser.sprites[0].y += logproperty_chestHeight;
+        sLeaser.sprites[0].scaleY = logproperty_chestScaleHeight;
+        
+
+
+        // ...andddd Tail!
+        TriangleMesh triangleMesh = (sLeaser.sprites[2] as TriangleMesh);
+        int tailLength = triangleMesh.verticeColors.Length;
+        for (int j = 0; j < tailLength; j++)
+        {
+            float nearnessToTailTip = (float)(j / 2) * 2f / (float)(tailLength - 1);
+
+            float tailColorationStart = logproperty_tailColorationStart;
+            triangleMesh.verticeColors[j] = StrangerNPC_GradientTailColor(tailColorationStart, Mathf.Lerp(0f, 1f, nearnessToTailTip), sLeaser.sprites[0].color);
+        }
+        triangleMesh.Init(FFacetType.Triangle, triangleMesh.element, tailLength);
+    }
+    static float logproperty_tailColorationStart = 0.6f;
+    static float logproperty_tailColorationPatternStart = 0.54f;
+    static float logproperty_chestScaleHeight = 1.456f;
+    
+    // I would substract these by 1, but Stranger looks taller like this and you never see them crouch so.
+    static float logproperty_chestHeight = 7f;
+    static float logproperty_headpos = 6f;
+
+    public static Color StrangerNPC_GradientTailColor(float tailColorationStart, float nearnessToTailTip, Color bodyColor)
+    {
+        if (nearnessToTailTip < tailColorationStart)
+            return bodyColor;
+
+        // I can use any bodypart's color, so... this should be fine?
+        float gradientPatternsGradient = nearnessToTailTip / (1f - logproperty_tailColorationPatternStart) ;
+        Color gradColor = Color.Lerp( StrangerNPC_TailA, StrangerNPC_TailB, StrangerNPC_GradientTailColorationFormula(1f - gradientPatternsGradient) );
+        return Color.Lerp(bodyColor, gradColor, nearnessToTailTip);
+    }
+
+    static Color StrangerNPC_TailA = new Color(0.4f, 0.38f, 0.43f);
+    static Color StrangerNPC_TailB = new Color(0.88f, 0.84f, 0.48f);
+    // Returns between 0 and 1.
+    public static float StrangerNPC_GradientTailColorationFormula(float x)
+    {
+        // Made this formula with Desmos!
+        float a = Mathf.PI * ( -6f - (2.5f * 8f * x) );
+        float b = 59f;
+        float c = 8f * x;
+        float formula = Mathf.Sin( (a/b) * c );
+        return Mathf.Max(0, formula);
     }
 
 }
@@ -205,7 +273,7 @@ public class SlugNPCControl : UpdatableAndDeletable
             return;
         }
         base.Update(eu);
-        if (!this.room.game.IsStorySession )// || this.room.game.GetStorySession.saveState.deathPersistentSaveData.altEnding)
+        if (!this.room.game.IsStorySession || !this.MetStartConditions())
         {
             ShuqingRemixFeatures.Logger.LogMessage("Destroying NPC script: Cutscene quit conditions met.");
             
@@ -356,6 +424,12 @@ public class SlugNPCControl : UpdatableAndDeletable
         }
     }
 
+    public virtual bool MetStartConditions()
+    {
+        return true;
+    }
+
+
     public virtual void WhileWaiting()
     {
         Player player = this.npc.realizedCreature as Player;
@@ -390,13 +464,26 @@ public class StrangerEnding : SlugNPCControl
 {
     public StrangerEnding(Room room) : base(room)
     {
-        this.spawnPos = new Vector2(80f, 175f);
-        this.targetPos = new Vector2(50f, 90f);
+        //this.spawnPos = new Vector2(80f, 175f);
+        //this.targetPos = new Vector2(50f, 90f);
+        this.spawnPos = new Vector2(648f, 190f);
         this.waitTillWalk = 12000;
         this.useController = true;
         this.entryPipes.Add(1);
         this.entryPipes.Add(0);
         this.npcID.setAltSeed(ShuqingRemixFeatures.TheStrangerID.number);
+    }
+
+    public override bool MetStartConditions()
+    {
+        if (this.room.game == null)
+            return true;
+        if (this.room.game.GetStorySession == null)
+            return true;
+        if (this.room.game.GetStorySession.saveState == null)
+            return true;
+
+        return (this.room.game.GetStorySession.saveState.deathPersistentSaveData.altEnding != true);
     }
 
     public override void Update(bool eu)
