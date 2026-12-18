@@ -26,12 +26,9 @@ public class SlugNPCHooks
     {
         On.RoomSpecificScript.AddRoomSpecificScript += StrangerNPC_AddRoomSpecificScript;
 
-        /*
-        On.Player.GetInitialSlugcatClass += StrangerNPC_GetInitialSlugcatClass;
-        On.PlayerGraphics.ctor += StrangerNPC_PlayerGraphics;
-        */
         On.Player.ctor += StrangerNPC_ctor;
         On.PlayerGraphics.InitiateSprites += StrangerNPC_PlayerGraphics_InitiateSprites;
+        On.PlayerGraphics.ApplyPalette += StrangerNPC_PlayerGraphics_ApplyPalette;
         On.PlayerGraphics.DrawSprites += PlayerGraphics_DrawSprites;
         On.PlayerGraphics.Update += StrangerNPC_PlayerGraphics_Update;
     }
@@ -39,12 +36,9 @@ public class SlugNPCHooks
     {
         On.RoomSpecificScript.AddRoomSpecificScript -= StrangerNPC_AddRoomSpecificScript;
 
-        /*
-        On.Player.GetInitialSlugcatClass -= StrangerNPC_GetInitialSlugcatClass;
-        On.PlayerGraphics.ctor -= StrangerNPC_PlayerGraphics;
-        */
         On.Player.ctor -= StrangerNPC_ctor;
         On.PlayerGraphics.InitiateSprites -= StrangerNPC_PlayerGraphics_InitiateSprites;
+        On.PlayerGraphics.ApplyPalette -= StrangerNPC_PlayerGraphics_ApplyPalette;
         On.PlayerGraphics.DrawSprites -= PlayerGraphics_DrawSprites;
         On.PlayerGraphics.Update -= StrangerNPC_PlayerGraphics_Update;
     }
@@ -119,7 +113,6 @@ public class SlugNPCHooks
         }
     }
 
-
     private static void StrangerNPC_PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
     {
         orig(self);
@@ -135,6 +128,28 @@ public class SlugNPCHooks
             // Trying to use lerp here just doesn't work apparently.
             self.markAlpha = nextAlpha;
         }
+    }
+
+    private static void StrangerNPC_PlayerGraphics_ApplyPalette(On.PlayerGraphics.orig_ApplyPalette orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette)
+    {
+        orig(self, sLeaser, rCam, palette);
+
+        bool isStranger = ((self.player.isNPC || self.player.isSlugpup) && self.player.abstractCreature.ID.RandomSeed == ShuqingRemixFeatures.TheStrangerID.RandomSeed);
+        if (isStranger)
+        {
+            // Color tail!
+            TriangleMesh triangleMesh = (sLeaser.sprites[2] as TriangleMesh);
+            int tailLength = triangleMesh.verticeColors.Length;
+            for (int j = 0; j < tailLength; j++)
+            {
+                float nearnessToTailTip = (float)(j / 2) * 2f / (float)(tailLength - 1);
+
+                float tailColorationStart = logproperty_tailColorationStart;
+                triangleMesh.verticeColors[j] = StrangerNPC_GradientTailColor(tailColorationStart, Mathf.Lerp(0f, 1f, nearnessToTailTip), sLeaser.sprites[0].color);
+            }
+            triangleMesh.Init(FFacetType.Triangle, triangleMesh.element, tailLength);
+        }
+
     }
 
     private static void PlayerGraphics_DrawSprites(On.PlayerGraphics.orig_DrawSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
@@ -193,20 +208,7 @@ public class SlugNPCHooks
         // Body!
         sLeaser.sprites[0].y += logproperty_chestHeight;
         sLeaser.sprites[0].scaleY = logproperty_chestScaleHeight;
-        
 
-
-        // ...andddd Tail!
-        TriangleMesh triangleMesh = (sLeaser.sprites[2] as TriangleMesh);
-        int tailLength = triangleMesh.verticeColors.Length;
-        for (int j = 0; j < tailLength; j++)
-        {
-            float nearnessToTailTip = (float)(j / 2) * 2f / (float)(tailLength - 1);
-
-            float tailColorationStart = logproperty_tailColorationStart;
-            triangleMesh.verticeColors[j] = StrangerNPC_GradientTailColor(tailColorationStart, Mathf.Lerp(0f, 1f, nearnessToTailTip), sLeaser.sprites[0].color);
-        }
-        triangleMesh.Init(FFacetType.Triangle, triangleMesh.element, tailLength);
     }
     static float logproperty_tailColorationStart = 0.6f;
     static float logproperty_tailColorationPatternStart = 0.54f;

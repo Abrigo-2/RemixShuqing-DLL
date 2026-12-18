@@ -395,37 +395,44 @@ namespace ShuqingRemix.StoryChanges
                 // Change intro dialogue based on current karma level.
                 int karma = speaker.room.game.GetStorySession.saveState.deathPersistentSaveData.karma;
 
-                AddText(this, "Lo and behold: The little beast!");
+                string playername = "beast";
+
+                AddText(this, "Took you long enough.");
+                AddText(this, "Did you expect me to hold your paw?<LINE>I've been waiting here for ages!");
+                AddText(this, "Now, let's see how you did...");
                 if (karma <= 1)
                 {
-                    AddText(this, "Gnarly, feral and frazzled! Whatever happened to you!? <LINE>You look even more like a beast since we parted ways!");
-                    AddText(this, "Was the journey hazardous on your meager complexion? I hope not!");
+                    AddText(this, "...you look dirty, squalid, miserable, etc, among others.");
+                    AddText(this, "That might be a problem, since I was counting on you being<LINE> able to keep up... Oh well. I'll figure that out.");
                 }
                 else if (karma == 2)
                 {
-                    AddText(this, "Tough like a waternut! Journey treat you well? <LINE>You haven't aged a flick since we parted ways!");
+                    playername = "friend";
+                    AddText(this, "You look... okay. Nice. I was hoping you wouldn't become<LINE>lizard grub by the time I found you, and you've succeeded in<LINE>not doing that. Good job.");
                 }
                 else if (karma <= 6)
                 {
-                    AddText(this, "Eager, nimble and dainty as a wingscale! The Journey seems to've <LINE>done wonders for your complexion!");
-                    AddText(this, "You look even better than since we parted ways! <LINE>What's an agile little sprout need me for?");
+                    playername = "survivor";
+                    AddText(this, "...what's this? There's not a scratch on you! Amazing! ");
+                    AddText(this, "You have officialy survived. Clap clap. Consider yourself psychologically <LINE>patted on the back, which I'd normally do physically.");
                 }
                 else if (karma <= 8)
                 {
-                    AddText(this, "Such refinery! Such elegance! Someone must've done their due diligence~!");
-                    AddText(this, "By the flickering of your retina, I can tell; <LINE>The Journey's done in and away with you.");
-                    AddText(this, "Hahah! Excellent, excellent!");
+                    playername = "survivor";
+                    AddText(this, "...Interesting. You turned out better than expected.<LINE>Much better than expected.");
+                    AddText(this, "Maybe abandonment is actually kinda good for you?<LINE>...What, I'm kidding! It's funny! Yes it is!");
                 }
                 else
                 {
-                    AddText(this, "...how on earth did you get 10 karma?");
+                    playername = "cheater";
+                    AddText(this, "...how did you get 10 karma?");
                 }
 
 
-                AddText(this, "Alas, it's a bust: As Luck would <LINE>have it, there's no way around this thick wall.");
-                AddText(this, "But! Don't give up hope!<LINE> I'll find a way, were it to cost an eye!");
-                AddText(this, "Stay sharp, 'lest you become lizard grub!");
-                AddText(this, "...I'll see you soon! Little beast...!");
+                AddText(this, "Unforunately, there seems to be a huge wall in the way. <LINE>There's no way around it. Don't even try.");
+                AddText(this, "But! It's fine! It's totally fine!<LINE>At least I know where you're at.");
+                AddText(this, "Now, please do us both a favor and remain STILL while <LINE>I make my way over there. Can you do that? Excellent!");
+                AddText(this, "I'll see you soon, little <PLAYERNAME>.".Replace("<PLAYERNAME>", playername));
 
                 AddSpecialEvent(this, "RivEndingFade");
                 AddSpecialEvent(this, "RivEndingCredits");
@@ -435,7 +442,7 @@ namespace ShuqingRemix.StoryChanges
                 AddText(this, "Hey! Stop! Wait a second!");
                 AddText(this, "Hello! It is me. The quote-unquote \"developer\".");
                 AddText(this, "I say, in quotes, because most of the cool stuff <LINE>in this mod, is made by other people!");
-                AddText(this, "I hope I've managed to make a somewhat tone-cohesive campaign. <LINE>Hope it was worth your time~!");
+                AddText(this, "I hope I've managed to make a somewhat tone-cohesive campaign. <LINE>Hope it was worth your time!");
                 AddText(this, "For the Shuqing's developer: Hi! <LINE>During the ascension cutscene, you can disable the Shuqing's glow with <LINE>PlayerGraphic's \"inEndingRoom\" property...! I think!");
                 AddText(this, "For the Southwest Exit's developer: Hi! <LINE>please please pleaseee split the region into smaller chunks. <LINE>My laptop is low-end and it makes it whirr like crazy!");
 

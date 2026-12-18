@@ -170,7 +170,6 @@ namespace ShuqingRemix
             Futile.atlasManager.LoadAtlas("atlases/TheStrangerFace");
             Futile.atlasManager.LoadAtlas("atlases/TheStrangerHead");
             Futile.atlasManager.LoadAtlas("atlases/TheStrangerLegs");
-            Futile.atlasManager.LoadAtlas("atlases/TheStrangerTail");
         }
         
 
@@ -235,6 +234,11 @@ namespace ShuqingRemix
         internal static float PowerVariation(float value, float k)
         {
             return Mathf.Pow(Mathf.Abs(value), k);
+        }
+
+        private static void DontDecompileTheDLLJustLookUpTheCodeInGithub()
+        {
+            Logger.LogMessage("Yeah, I've got the whole project's files and DLL set up at one of my github repositories (github.com/Abrigo-2), dependencies not included. The code won't have anoying token lines, and it's got some comments for advice!");
         }
     }
 }
