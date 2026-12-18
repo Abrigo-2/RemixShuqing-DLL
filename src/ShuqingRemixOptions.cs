@@ -30,7 +30,6 @@ public class ShuqingRemixOptions : OptionInterface
 
         UIelement[] array = new UIelement[12]
         {
-            //new OpLabel(new Vector2(200f, 450f), new Vector2(200f, 200f), OptionInterface.Translate("The Boost Stamina option is at the original Shuqing. Sorry!"), FLabelAlignment.Center, bigText: false),
 
             new OpUpdown(BoostAngleHorizontal, new Vector2(20f, 440f), 60f)
             {
@@ -90,11 +89,10 @@ public class ShuqingRemixOptions : OptionInterface
         OpContainer creditContainer = new OpContainer(new Vector2(0f, 0f));
         mopTab.AddItems(creditContainer);
         current_Label_Line = 0;
-        UIelement[] array3 = new UIelement[3]
+        UIelement[] array3 = new UIelement[2]
         {
             NewLabelLine("yeremail for composing the threat variation \nfor Column of Spiritualism! (in under an hour!!).", "", 2),
             NewLabelLine("echo-ify (github) for the fisobs lizard template! it helped out a lot!", ""),
-            NewLabelLine("Mystileaf Fleur (steam workshop) for Critter's slugnpc spawn code! \ni couldn't figure it out myself", "", 2)
         };
         creditTab.AddItems(array3);
 
