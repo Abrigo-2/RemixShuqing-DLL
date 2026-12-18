@@ -197,6 +197,13 @@ namespace ShuqingRemix
             {
                 dir = new Vector2((float)dir.x * Cos(options.BoostAngleHorizontal.Value), Sin(options.BoostAngleHorizontal.Value));
             }
+
+            // Block diagonal *upward* boosts, convert them to horizontal boosts.
+            else if (options.BlockDiagonalBoosts.Value == true && dir.y > 0)
+            {
+                dir = new Vector2((float)dir.x * Cos(options.BoostAngleVertical.Value), Sin(options.BoostAngleVertical.Value));
+            }
+
             Shuqing.ShuqingPlayer.PlayerHook.ShuqingJump(self, dir);
         }
 

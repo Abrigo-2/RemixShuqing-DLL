@@ -6,6 +6,7 @@ public class ShuqingRemixOptions : OptionInterface
 {
     public readonly Configurable<int> BoostAngleHorizontal;
     public readonly Configurable<int> BoostAngleVertical;
+    public readonly Configurable<bool> BlockDiagonalBoosts;
     public readonly Configurable<bool> HideTutorials;
     public readonly Configurable<bool> UntestedWallpounceLeniency;
     public readonly Configurable<bool> WallpounceAgainstWalls;
@@ -14,6 +15,7 @@ public class ShuqingRemixOptions : OptionInterface
     {
         BoostAngleHorizontal = config.Bind("Suqing_H_Boost_Angle", 22, new ConfigurableInfo("Angle between player and floor during horizontal boosts.", new ConfigAcceptableRange<int>(0, 90), "Settings", "Horizontal Boost Angle"));
         BoostAngleVertical = config.Bind("Suqing_V_Boost_Angle", 81, new ConfigurableInfo("Angle between player and floor during vertical boosts.", new ConfigAcceptableRange<int>(0, 90), "Settings", "Vertical Boost Angle"));
+        BlockDiagonalBoosts = config.Bind("Suqing_Boost_BlockDiagonal", defaultValue: false);
         HideTutorials = config.Bind("Suqing_Hide_Tutorials", defaultValue:false);
         UntestedWallpounceLeniency = config.Bind("Suqing_Always_Wallpounce_On", defaultValue: false);
         WallpounceAgainstWalls = config.Bind("Suqing_Normal_Wallpounces", defaultValue: true);
@@ -28,7 +30,7 @@ public class ShuqingRemixOptions : OptionInterface
         OpContainer opContainer = new OpContainer(new Vector2(0f, 0f));
         mopTab.AddItems(opContainer);
 
-        UIelement[] array = new UIelement[12]
+        UIelement[] array = new UIelement[14]
         {
 
             new OpUpdown(BoostAngleHorizontal, new Vector2(20f, 440f), 60f)
@@ -41,6 +43,11 @@ public class ShuqingRemixOptions : OptionInterface
                 description = "Angle between player and floor during VERTICAL boosts. (Default: 81°)"
             },
             new OpLabel(new Vector2(90f, 365f), new Vector2(num, num), OptionInterface.Translate("Vertical Boost Angle"), FLabelAlignment.Left),
+            new OpCheckBox(BlockDiagonalBoosts, new Vector2(50f, 360f))
+            {
+                description = "If diagonal boosts make traveling too easy, this will disable them."
+            },
+            new OpLabel(new Vector2(90f, 325f), new Vector2(num, num), OptionInterface.Translate("Block Diagonal Boost"), FLabelAlignment.Left),
 
             new OpCheckBox(HideTutorials, new Vector2(260f, 440f))
             {
