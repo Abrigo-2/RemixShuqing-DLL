@@ -62,6 +62,12 @@ namespace ShuqingRemix
 
             On.RainWorld.OnModsInit += Extras.WrapInit(LoadResources);
             On.RainWorld.OnModsInit += ManualHooks;
+            On.RainWorld.OnModsInit += LoadAtlases;
+            if (!_isInitPreConditions)
+            {
+                _isInitPreConditions = true;
+                WorldLoader.Preprocessing.preprocessorConditions.Add(DiagonalBoostsEnabled_Spawns);
+            }
 
             // Enums....
             ShuqingRemixEnums.Register();
@@ -79,6 +85,12 @@ namespace ShuqingRemix
 
         public void OnDisable()
         {
+            if (_isInitPreConditions)
+            {
+                _isInitPreConditions = false;
+                WorldLoader.Preprocessing.preprocessorConditions.Remove(DiagonalBoostsEnabled_Spawns);
+            }
+
             // Enums.... hiss
             ShuqingRemixEnums.Unregister();
 
@@ -97,6 +109,8 @@ namespace ShuqingRemix
 
         
         private bool _isInit = false;
+        private bool _isInitGraphics = false;
+        private bool _isInitPreConditions = false;
         private void ManualHooks(On.RainWorld.orig_OnModsInit orig, RainWorld self)
         {
             orig(self);
@@ -160,6 +174,12 @@ namespace ShuqingRemix
                 base.Logger.LogError(ex);
                 base.Logger.LogMessage("WHOOPS");
             }
+        }
+        private void LoadAtlases(On.RainWorld.orig_OnModsInit orig, RainWorld self)
+        {
+            orig(self);
+            if (_isInitGraphics) return;
+            _isInitGraphics = true;
 
             // Load atlases!
             Futile.atlasManager.LoadAtlas("atlases/TheDevLizardEyes");
@@ -237,12 +257,26 @@ namespace ShuqingRemix
             float rad = ((float)angle * Mathf.PI) / 180f;
             return Mathf.Cos(rad);
         }
-
         internal static float PowerVariation(float value, float k)
         {
             return Mathf.Pow(Mathf.Abs(value), k);
         }
 
+        // Preprocessor conditions.
+        public static bool? DiagonalBoostsEnabled_Spawns(string text, RainWorldGame game)
+        {
+            if (!text.StartsWith("DiagonalBoostMode") || game == null)
+                return null;
+            Logger.LogMessage("Diagonal condition read!!");
+
+            if (!game.IsStorySession)
+                return true;
+
+            Logger.LogMessage("Returning blockdiagonals value!" + options.BlockDiagonalBoosts.Value.ToString());
+            return options.BlockDiagonalBoosts.Value;
+        }
+
+        // Comment for dataminers.
         private static void DontDecompileTheDLLJustLookUpTheCodeInGithub()
         {
             Logger.LogMessage("Yeah, I've got the whole project's files and DLL set up at one of my github repositories (github.com/Abrigo-2), dependencies not included. The code won't have anoying token lines, and it's got some comments for advice!");
