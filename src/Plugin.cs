@@ -37,11 +37,12 @@ using static SlugBase.Features.FeatureTypes;
 namespace ShuqingRemix
 {
     [BepInPlugin(MOD_ID, "Shuqing Remix!", "0.1.0")]
-    [BepInDependency("slime-cubed.slugbase")]
+    [BepInDependency("slime-cubed.slugbase", BepInDependency.DependencyFlags.HardDependency)]
     public class ShuqingRemixFeatures : BaseUnityPlugin
     {
         public const string MOD_ID = "abrigo2.shuqingremix";
         public static SlugcatStats.Name Shuqing_Name;
+        public static SlugcatStats.Name Shuqing_Data_Name;
         public static MenuScene.SceneID Shuqing_AltEndScene_ID;
         public static MenuScene.SceneID Shuqing_SelectMenuScene_ID;
         public static new ManualLogSource Logger { get; private set; }
@@ -68,10 +69,12 @@ namespace ShuqingRemix
                 _isInitPreConditions = true;
                 WorldLoader.Preprocessing.preprocessorConditions.Add(DiagonalBoostsEnabled_Spawns);
             }
+            On.RainWorld.PostModsInit += OverwriteSlugbaseCharacterFeatures;
 
             // Enums....
             ShuqingRemixEnums.Register();
 
+            SlugbaseFeaturesOverwrite.Hook();
             gameChanges.Hook();
             ShuqingRemixStoryChanges.Hook();
 
@@ -103,6 +106,7 @@ namespace ShuqingRemix
         private void LoadResources(RainWorld rainWorld)
         {
             Shuqing_Name = new("Shuqing"); // This calls for the registered ExtEnum that SlugBase created
+            Shuqing_Data_Name = new("ShuqingData");
             Shuqing_SelectMenuScene_ID = new("slugcat_Shuqing");
             Shuqing_AltEndScene_ID = new("back_Shuqing");
         }
@@ -111,6 +115,7 @@ namespace ShuqingRemix
         private bool _isInit = false;
         private bool _isInitGraphics = false;
         private bool _isInitPreConditions = false;
+        private bool _isInitSlugbaseFeatures = false;
         private void ManualHooks(On.RainWorld.orig_OnModsInit orig, RainWorld self)
         {
             orig(self);
@@ -192,6 +197,16 @@ namespace ShuqingRemix
             Futile.atlasManager.LoadAtlas("atlases/TheStrangerLegs");
         }
         
+        private void OverwriteSlugbaseCharacterFeatures(On.RainWorld.orig_PostModsInit orig, RainWorld self)
+        {
+            orig(self);
+            if (!_isInitSlugbaseFeatures)
+            {
+                SlugbaseFeaturesOverwrite.FeatureOverride();
+            }
+            
+        }
+
 
         // Manual Hooks of Shame.
         // Same as Shuqing_Jump, but adjusts the vector angle for horizontal and vertical boosts.

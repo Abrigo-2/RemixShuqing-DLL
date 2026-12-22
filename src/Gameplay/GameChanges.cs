@@ -12,7 +12,9 @@ using Shuqing;
 using Shuqing.ShuqingPlayer;
 using ShuqingRemix.Lizards.Hooks;
 using ShuqingRemix.StoryChanges;
+using SlugBase;
 using SlugBase.Assets;
+using SlugBase.DataTypes;
 using SlugBase.Features;
 using System;
 using System.Collections.Generic;
@@ -254,6 +256,8 @@ namespace ShuqingRemix.Gameplay
         private RoomTutorial RoomRWS_wup3 = new RoomTutorial("PoleBoostTutorial", "rws_wup3", RoomTutorialEvents.PoleBoosting);
         private RoomTutorial RoomRWS_pea2 = new RoomTutorial("ExhaustionCheatTutorial", "rws_pea2", RoomTutorialEvents.ExhaustionCheat);
 
+
+        
     }
 
     // Class for generating in-game tutorials...~!
