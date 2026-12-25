@@ -40,6 +40,8 @@ namespace ShuqingRemix.SlugNPCs
 
         private static void StrangerNPC_AddRoomSpecificScript(On.RoomSpecificScript.orig_AddRoomSpecificScript orig, Room room) 
         {
+            orig(room);
+            
             string name = room.abstractRoom.name.ToUpper();
             if (name == "RWS_SHUQEND" && room.game.IsStorySession && room.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
             {

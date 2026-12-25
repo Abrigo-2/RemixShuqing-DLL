@@ -11,6 +11,7 @@ using RWCustom;
 using Shuqing;
 using Shuqing.ShuqingPlayer;
 using ShuqingRemix.Lizards.Hooks;
+using ShuqingRemix.SlugNPCs;
 using ShuqingRemix.StoryChanges;
 using SlugBase;
 using SlugBase.Assets;
@@ -33,16 +34,39 @@ namespace ShuqingRemix.Gameplay
 {
     public class GameChanges
     {
-        public void Hook()
+        public static void Hook()
         {
             // Add in-game mechanic tutorials
-            On.Room.Update += RoomLF_E05.UpdateTutorial;
-            On.Room.Update += RoomRWS_wup3.UpdateTutorial;
-            On.Room.Update += RoomRWS_pea2.UpdateTutorial;
+            On.RoomSpecificScript.AddRoomSpecificScript += AddRoomSpecificTutorials;
+
             // Improve chain boost leniency.
-            On.Player.Update += Player_Update_ExhaustionBubbles;
-            On.Player.Update += Player_Update_LenientBoostChain;
-            On.Player.TerrainImpact += Player_TerrainImpact_LenientBoostChain;
+            //On.Player.Update += Player_Update_ExhaustionBubbles;
+            //On.Player.Update += Player_Update_LenientBoostChain;
+            //On.Player.TerrainImpact += Player_TerrainImpact_LenientBoostChain;
+        }
+        public static void Unhook()
+        {
+            On.RoomSpecificScript.AddRoomSpecificScript -= AddRoomSpecificTutorials;
+        }
+
+
+        public static void AddRoomSpecificTutorials(On.RoomSpecificScript.orig_AddRoomSpecificScript orig, Room room)
+        {
+            orig(room);
+
+            string name = room.abstractRoom.name.ToUpper();
+            if (name == "LF_E05" && room.game.IsStorySession && room.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
+            {
+                room.AddObject(new RoomTutorial_Boosting(room));
+            }
+            if (name == "RWS_WUP3" && room.game.IsStorySession && room.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
+            {
+                room.AddObject(new RoomTutorial_PoleBoosting(room));
+            }
+            if (name == "RWS_PEA2" && room.game.IsStorySession && room.game.StoryCharacter == ShuqingRemixFeatures.Shuqing_Name)
+            {
+                room.AddObject(new RoomTutorial_ExhaustionCheat(room));
+            }
         }
 
 
@@ -250,146 +274,10 @@ namespace ShuqingRemix.Gameplay
             ColorUtility.TryParseHtmlString("#04FDDD", out color);
             return color;
         }
-
-        
-        private RoomTutorial RoomLF_E05 = new RoomTutorial("BoostTutorial", "lf_e05", RoomTutorialEvents.Boosting);
-        private RoomTutorial RoomRWS_wup3 = new RoomTutorial("PoleBoostTutorial", "rws_wup3", RoomTutorialEvents.PoleBoosting);
-        private RoomTutorial RoomRWS_pea2 = new RoomTutorial("ExhaustionCheatTutorial", "rws_pea2", RoomTutorialEvents.ExhaustionCheat);
-
-
         
     }
 
-    // Class for generating in-game tutorials...~!
-    public class RoomTutorial
-    {
-        private string SaveDataID { get; set; }
-        private string TriggerRoomName { get; set; }
-
-        // for C# noobs (me): The last value indicates the function's return type. All other indicate argument types.
-        // for void functions, use Action<>
-        private Func<int, Room, bool> EmittingMessageEnded;
-        private int MinCycle { get; set; }
-        private int _message;
-
-        public RoomTutorial(string _1, string _2, Func<int, Room, bool> _3, int _4 = -1)
-        {
-            SaveDataID = _1; TriggerRoomName = _2.ToLower(); EmittingMessageEnded = _3; MinCycle = _4;
-        }
-
-        public void UpdateTutorial(On.Room.orig_Update orig, Room self)
-        {
-            orig(self);
-
-            if (self.game == null) return;
-
-            bool Tutorial_Started = self.game.GetStorySession.saveState.unrecognizedSaveStrings.Contains(SaveDataID + "-Begin");
-            bool Tutorial_Ended = self.game.GetStorySession.saveState.unrecognizedSaveStrings.Contains(SaveDataID + "-End");
-
-
-            // Quit if not playing a story campaign.
-            if (self.game.session is not StoryGameSession)
-            {
-                if (!Tutorial_Started) { this._message = 0; }
-                return;
-            }
-            // Quit if not playing as the Shuqing or if not at the tutorial room.
-            else if (self.game.StoryCharacter != ShuqingRemixFeatures.Shuqing_Name || self.roomSettings.name != TriggerRoomName)
-            {
-                if (!Tutorial_Started) { this._message = 0; }
-                return;
-            }
-            // Quit after Cycle 1. This is so stupid- whose's idea was it!? ... Oh.
-            /*else if (minCycle > 0 && self.game.GetStorySession.saveState.cycleNumber > minCycle)
-            {
-                return;
-            }*/
-            // Quit if tutorials were disabled by Remix.
-            else if (ShuqingRemixFeatures.options.HideTutorials.Value)
-            {
-                return;
-            }
-            // Quit if message has been shown.
-            else if (Tutorial_Ended)
-            {
-                return;
-            }
-            else if (self.game.cameras[0].hud != null && self.game.cameras[0].hud.textPrompt.messages.Count < 1)
-            {
-                if (!Tutorial_Started)
-                {
-                    self.game.GetStorySession.saveState.unrecognizedSaveStrings.Add(SaveDataID + "-Begin");
-                }
-
-                if (EmittingMessageEnded(this._message, self))
-                {
-                    self.game.GetStorySession.saveState.unrecognizedSaveStrings.Add(SaveDataID + "-End");
-                }
-                this._message++;
-            }
-        }
-    }
-
-    public static class RoomTutorialEvents
-    {
-        // Tutorial for the (first!) major obstacle!
-        // Note- Tutorials are not death persistent.
-        public static bool Boosting(int message, Room self)
-        {
-            switch (message)
-            {
-                case 0:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("Hold JUMP while moving to boost in that direction.", 40, 160, true, false);
-                    return false;
-                case 1:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("Before landing, tap JUMP to boost again! You can chain up to 3.", 60, 200, true, false);
-                    return false;
-                case 2:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("Be careful not to exhaust yourself.", 40, 90, true, false);
-                    return false;
-                case 3:
-                    return true;
-                default:
-                    return true;
-            }
-        }
-
-        // Convenient tutorials.
-        public static bool PoleBoosting(int message, Room self)
-        {
-            switch (message)
-            {
-                case 0:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("You can start and chain boosts while grabbing onto poles.", 120, 220, true, false);
-                    return false;
-                case 1:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("Holding JUMP while standing on poles will yield the same effect.", 80, 220, true, false);
-                    return false;
-                case 2:
-                    return true;
-                default:
-                    return true;
-            }
-        }
-        public static bool ExhaustionCheat(int message, Room self)
-        {
-            switch (message)
-            {
-                case 0:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("If struggling, you may disable boost exhuastion in REMIX.", 40, 160, true, false);
-                    return false;
-                case 1:
-                    self.game.cameras[0].hud.textPrompt.AddMessage("For easier boost chains, disable Legacy Wallpouncing in REMIX.", 40, 160, true, false);
-                    return false;
-                case 2:
-                    return true;
-                default:
-                    return true;
-            }
-        }
-
-    }
-
+    
 
 
 }
