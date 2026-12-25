@@ -47,7 +47,6 @@ namespace ShuqingRemix
         public static MenuScene.SceneID Shuqing_SelectMenuScene_ID;
         public static new ManualLogSource Logger { get; private set; }
 
-        internal static GameChanges gameChanges = new GameChanges();
         internal static ShuqingRemixOptions options;
 
         
@@ -75,8 +74,8 @@ namespace ShuqingRemix
             ShuqingRemixEnums.Register();
 
             SlugbaseFeaturesOverwrite.Hook();
-            gameChanges.Hook();
-            ShuqingRemixStoryChanges.Hook();
+            On.RoomSpecificScript.AddRoomSpecificScript += GameChanges.AddRoomSpecificTutorials;
+            StoryChangesHooks.Hook();
 
             // New Creatures!
             MyCoolEpicHotAwesomeBuggeHooks.Hook();
@@ -97,7 +96,7 @@ namespace ShuqingRemix
             // Enums.... hiss
             ShuqingRemixEnums.Unregister();
 
-            ShuqingRemixStoryChanges.Unhook();
+            StoryChangesHooks.Unhook();
 
             MyCoolEpicHotAwesomeBuggeHooks.Unhook();
             SlugNPCHooks.Unhook();
@@ -203,6 +202,7 @@ namespace ShuqingRemix
             if (!_isInitSlugbaseFeatures)
             {
                 SlugbaseFeaturesOverwrite.FeatureOverride();
+                _isInitSlugbaseFeatures = true;
             }
             
         }
