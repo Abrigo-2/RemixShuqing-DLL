@@ -74,7 +74,7 @@ namespace ShuqingRemix
             ShuqingRemixEnums.Register();
 
             SlugbaseFeaturesOverwrite.Hook();
-            On.RoomSpecificScript.AddRoomSpecificScript += GameChanges.AddRoomSpecificTutorials;
+            GameChanges.Hook();
             StoryChangesHooks.Hook();
 
             // New Creatures!
@@ -96,6 +96,7 @@ namespace ShuqingRemix
             // Enums.... hiss
             ShuqingRemixEnums.Unregister();
 
+            GameChanges.Unhook();
             StoryChangesHooks.Unhook();
 
             MyCoolEpicHotAwesomeBuggeHooks.Unhook();

@@ -68,11 +68,11 @@ namespace ShuqingRemix.SlugNPCs
         }
     }
 
-    internal class TheStrangerModuleManager
+    public class TheStrangerModuleManager
     {
         public static readonly ConditionalWeakTable<Player, TheStrangerModuleManager.TheStrangerModule> PlayerModules = new ConditionalWeakTable<Player, TheStrangerModuleManager.TheStrangerModule>();
 
-        internal class TheStrangerModule
+        public class TheStrangerModule
         {
             public TheStrangerModule(Player player)
             {
