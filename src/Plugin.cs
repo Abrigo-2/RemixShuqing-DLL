@@ -115,13 +115,14 @@ namespace ShuqingRemix
         private bool _isInit = false;
         private bool _isInitGraphics = false;
         private bool _isInitPreConditions = false;
-        private int _isInitSlugbaseFeaturesCounter = 0 ;
         private void ManualHooks(On.RainWorld.orig_OnModsInit orig, RainWorld self)
         {
             orig(self);
             if (_isInit) return;
             _isInit = true;
 
+            // I used these to easily locate my mod's actually important log messages in the console. They aren't needed lately, though.
+            /*
             Logger.LogMessage("MIMIMIMIMIMIMIIMIMIMMIMMMIMMIIMMIMIMIMIMIMIMMIMIMIIIMI");
             Logger.LogError("MIMIMIMIMIMIMIIMIMIMMIMMMIMMIIMMIMIMIMIMIMIMMIMIMIIIMI");
             Logger.LogMessage("MIMIMIMIMIMIMIIMIMIMMIMMMIMMIIMMIMIMIMIMIMIMMIMIMIIIMI");
@@ -132,6 +133,7 @@ namespace ShuqingRemix
             Logger.LogMessage("MIMIMIMIMIMIMIIMIMIMMIMMMIMMIIMMIMIMIMIMIMIMMIMIMIIIMI");
             Logger.LogError("MIMIMIMIMIMIMIIMIMIMMIMMMIMMIIMMIMIMIMIMIMIMMIMIMIIIMI");
             Logger.LogMessage("MIMIMIMIMIMIMIIMIMIMMIMMMIMMIIMMIMIMIMIMIMIMMIMIMIIIMI");
+            */
 
             // Hooks.
             try
@@ -201,13 +203,8 @@ namespace ShuqingRemix
         {
             orig(self);
 
-            // "OnModsInit" and friends may be called more than once if the game triggers the "Some mods have been updated" popup. Hence why an integer counter is used, rather than a boolean check.
-            if (_isInitSlugbaseFeaturesCounter < 2)
-            {
-                SlugbaseFeaturesOverwrite.FeatureOverride();
-                _isInitSlugbaseFeaturesCounter++;
-            }
-            
+            // "OnModsInit" and friends may be called more than once, hence why no init checks are applied below.
+            SlugbaseFeaturesOverwrite.FeatureOverride();
         }
 
 

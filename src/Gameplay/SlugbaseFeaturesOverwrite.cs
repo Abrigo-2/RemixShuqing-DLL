@@ -24,6 +24,7 @@ namespace ShuqingRemix.Gameplay
         }
 
 
+        // Override the Slugbase features declared for the Shuqing's campaign in the original mod.
         public static void FeatureOverride()
         {
             ShuqingRemixFeatures.Logger.LogMessage("Data overwrite started from " + ShuqingRemixFeatures.Shuqing_Data_Name.ToString() + " to " + ShuqingRemixFeatures.Shuqing_Name.ToString());
