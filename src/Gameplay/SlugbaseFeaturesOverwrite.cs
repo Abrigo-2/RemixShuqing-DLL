@@ -26,7 +26,7 @@ namespace ShuqingRemix.Gameplay
 
         public static void FeatureOverride()
         {
-            ShuqingRemixFeatures.Logger.LogError("Data overwrite started from " + ShuqingRemixFeatures.Shuqing_Data_Name.ToString() + " to " + ShuqingRemixFeatures.Shuqing_Name.ToString());
+            ShuqingRemixFeatures.Logger.LogMessage("Data overwrite started from " + ShuqingRemixFeatures.Shuqing_Data_Name.ToString() + " to " + ShuqingRemixFeatures.Shuqing_Name.ToString());
 
             SlugBaseCharacter data;
             SlugBaseCharacter overwrite;
@@ -70,12 +70,12 @@ namespace ShuqingRemix.Gameplay
 
         public static void SetSlugbaseBool_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<bool> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: bool " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: bool " + feature.ToString());
 
             if (datanew.Features.TryGet<bool>(feature, out bool result))
             {
                 dataold.Features.Set(feature, JsonConverter.ToJsonAny(result));
-                ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
             }
             else
             {
@@ -85,12 +85,12 @@ namespace ShuqingRemix.Gameplay
         }
         public static void SetSlugbaseInt_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<int> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: int " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: int " + feature.ToString());
 
             if (datanew.Features.TryGet<int>(feature, out int result))
             {
                 dataold.Features.Set(feature, JsonConverter.ToJsonAny(result));
-                ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
             }
             else
             {
@@ -100,12 +100,12 @@ namespace ShuqingRemix.Gameplay
 
         public static void SetSlugbaseFloat_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<float> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: float " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: float " + feature.ToString());
 
             if (datanew.Features.TryGet<float>(feature, out float result))
             {
                 dataold.Features.Set(feature, JsonConverter.ToJsonAny(result));
-                ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
             }
             else
             {
@@ -115,7 +115,7 @@ namespace ShuqingRemix.Gameplay
 
         public static void SetSlugbaseIntArray_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<int[]> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: int array " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: int array " + feature.ToString());
 
             if (datanew.Features.TryGet<int[]>(feature, out int[] result))
             {
@@ -128,7 +128,7 @@ namespace ShuqingRemix.Gameplay
                     }
 
                     dataold.Features.Set( feature, JsonConverter.ToJsonAny(resultList) );
-                    ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                    ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
                 }
                 catch (Exception e)
                 {
@@ -142,7 +142,7 @@ namespace ShuqingRemix.Gameplay
         }
         public static void SetSlugbaseFloatArray_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<float[]> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: float array " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: float array " + feature.ToString());
 
             if (datanew.Features.TryGet<float[]>(feature, out float[] result))
             {
@@ -155,7 +155,7 @@ namespace ShuqingRemix.Gameplay
                     }
 
                     dataold.Features.Set(feature, JsonConverter.ToJsonAny(resultList));
-                    ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                    ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
                 }
                 catch (Exception e)
                 {
@@ -170,7 +170,7 @@ namespace ShuqingRemix.Gameplay
 
         public static void SetSlugbaseStringArray_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<string[]> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: string array " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: string array " + feature.ToString());
 
             if (datanew.Features.TryGet<string[]>(feature, out string[] result))
             {
@@ -183,7 +183,7 @@ namespace ShuqingRemix.Gameplay
                     }
 
                     dataold.Features.Set(feature, JsonConverter.ToJsonAny(resultList));
-                    ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                    ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
                 }
                 catch (Exception e)
                 {
@@ -198,7 +198,7 @@ namespace ShuqingRemix.Gameplay
 
         public static void SetSlugbaseDiet_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<SlugBase.DataTypes.Diet> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: SlugBase.DataTypes.Diet " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: SlugBase.DataTypes.Diet " + feature.ToString());
 
             if (datanew.Features.TryGet<SlugBase.DataTypes.Diet>(feature, out SlugBase.DataTypes.Diet result))
             {
@@ -227,7 +227,7 @@ namespace ShuqingRemix.Gameplay
 
 
                     dataold.Features.Set(feature, JsonConverter.ToJsonAny(resultDictionary));
-                    ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                    ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
                 }
                 catch (Exception e)
                 {
@@ -242,7 +242,7 @@ namespace ShuqingRemix.Gameplay
 
         public static void SetSlugbaseWorldState_PlayerFeature(SlugBaseCharacter datanew, SlugBaseCharacter dataold, SlugBase.Features.Feature<SlugcatStats.Timeline[]> feature)
         {
-            ShuqingRemixFeatures.Logger.LogMessage("Beginning feature overwrite: SlugcatStats.Timeline array " + feature.ToString());
+            ShuqingRemixFeatures.Logger.LogDebug("Beginning feature overwrite: SlugcatStats.Timeline array " + feature.ToString());
 
             if (datanew.Features.TryGet<SlugcatStats.Timeline[]>(feature, out SlugcatStats.Timeline[] result))
             {
@@ -255,7 +255,7 @@ namespace ShuqingRemix.Gameplay
                     }
 
                     dataold.Features.Set(feature, JsonConverter.ToJsonAny(resultList));
-                    ShuqingRemixFeatures.Logger.LogMessage("Overwrite success: Set to " + result.ToString());
+                    ShuqingRemixFeatures.Logger.LogDebug("Overwrite success: Set to " + result.ToString());
                 }
                 catch (Exception e)
                 {

@@ -115,7 +115,7 @@ namespace ShuqingRemix
         private bool _isInit = false;
         private bool _isInitGraphics = false;
         private bool _isInitPreConditions = false;
-        private bool _isInitSlugbaseFeatures = false;
+        private int _isInitSlugbaseFeaturesCounter = 0 ;
         private void ManualHooks(On.RainWorld.orig_OnModsInit orig, RainWorld self)
         {
             orig(self);
@@ -200,10 +200,12 @@ namespace ShuqingRemix
         private void OverwriteSlugbaseCharacterFeatures(On.RainWorld.orig_PostModsInit orig, RainWorld self)
         {
             orig(self);
-            if (!_isInitSlugbaseFeatures)
+
+            // "OnModsInit" and friends may be called more than once if the game triggers the "Some mods have been updated" popup. Hence why an integer counter is used, rather than a boolean check.
+            if (_isInitSlugbaseFeaturesCounter < 2)
             {
                 SlugbaseFeaturesOverwrite.FeatureOverride();
-                _isInitSlugbaseFeatures = true;
+                _isInitSlugbaseFeaturesCounter++;
             }
             
         }
